@@ -16,5 +16,6 @@ jobs:
           for j in $J; do unzip -l "$j" | grep -iE 'InputConstants|platform/Window|lwjgl/glfw/GLFW.class|sdl' | head -20; done
           C=$(for j in $J; do unzip -l "$j" | grep -q 'com/mojang/blaze3d/platform/InputConstants.class' && echo $j; done | head -1)
           echo "CLASS JAR: $C"
-          javap -cp "$C" -public com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Key' net.minecraft.client.input.KeyEvent net.minecraft.client.input.CharacterEvent || true
-          find ~/.gradle -name '*.jar' | grep -iE 'lwjgl|sdl' | head -20
+          javap -cp "$C" -public net.minecraft.client.gui.components.EditBox | grep -E 'EditBox\(|setValue|getValue|setFocused|setMaxLength|setBordered|setTextColor|setHint|setResponder|setPosition|setWidth|setX|setY|setVisible|setCanLoseFocus|extract|render'
+          javap -cp "$C" -public net.minecraft.client.gui.screens.Screen | grep -E 'addRenderableWidget|addWidget|removeWidget|setFocused|setInitialFocus|clearWidgets|children'
+          javap -cp "$C" -public com.mojang.blaze3d.platform.Window | grep -iE 'text|input'
