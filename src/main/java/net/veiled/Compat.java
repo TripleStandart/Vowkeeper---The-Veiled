@@ -162,8 +162,24 @@ public final class Compat {
 	 */
 	public static long worldTicks(MinecraftServer server) {
 		ServerLevel o = server.overworld();
-		return Math.max(o.getDayTime(), o.getGameTime());
+		long game = o.getGameTime();
+		// 26.x moved the time of day into world clocks; look it up by name so a renamed method can't break the build
+		if (DAY_TIME == null) {
+			DAY_TIME = java.util.Optional.empty();
+			for (String name : new String[]{"getDayTime", "getOverworldClockTime", "dayTime"}) {
+				try {
+					java.lang.reflect.Method m = o.getClass().getMethod(name);
+					if (m.getReturnType() == long.class) { DAY_TIME = java.util.Optional.of(m); break; }
+				} catch (Throwable ignored) { }
+			}
+		}
+		if (DAY_TIME.isPresent()) {
+			try { return Math.max(game, (long) DAY_TIME.get().invoke(o)); } catch (Throwable ignored) { }
+		}
+		return game;
 	}
+
+	private static java.util.Optional<java.lang.reflect.Method> DAY_TIME;
 
 	/** the language the player's Minecraft is set to ("de_de", "en_us", ...) */
 	public static String lang(ServerPlayer p) {
