@@ -89,13 +89,13 @@ Allowed in singleplayer, or on a server with `"testCommands": true` in `config/v
 | `src/client/java/net/veiled/client` | The rite screen, the Pilgrim's renderer, copies of Vowkeeper's `Gfx` / `Ui` / `Sfx` |
 | `tools/make_textures.py` | Draws the textures (already included) |
 | `deps/vowkeeper` | Vowkeeper 1.3.0's source, compiled only so The Veiled can see its classes (never packed into the jar) |
-| `.github/workflows/build.yml` | Builds on every push; a `v*` tag publishes a release |
+| `.github/workflows/build.yml` | Builds on every push; a new `mod_version` publishes a release |
 
 ## Releasing a new version
 
-1. Change `mod_version` in `gradle.properties` (e.g. `0.1.4`) and commit.
-2. Push a tag with the same number: `git tag v0.1.4` then `git push origin v0.1.4`.
-3. GitHub builds it (tab **Actions**) and puts `vowkeeper-veiled-0.1.4.jar` on the **Releases** page.
+1. Change `mod_version` in `gradle.properties` (e.g. `0.1.5`) and push to `main`.
+2. GitHub builds it (tab **Actions**). Because no release `v0.1.5` exists yet, it tags that commit and puts
+   `vowkeeper-veiled-0.1.5.jar` on the **Releases** page. Pushes without a new version only build.
 
 Version-sensitive Minecraft calls are in `Compat.java`, `Content.java`, `Pilgrim.java`, and on the client in `Gfx.java`,
 `RiteScreen.java` (input events) and `PilgrimRenderer.java`.
