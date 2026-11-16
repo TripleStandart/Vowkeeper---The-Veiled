@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "vowkeeper_veiled:altar_1", "required": false },
+    { "id": "vowkeeper_veiled:altar_2", "required": false },
+    { "id": "vowkeeper_veiled:altar_3", "required": false },
+    { "id": "vowkeeper_veiled:altar_4", "required": false }
+  ]
+}

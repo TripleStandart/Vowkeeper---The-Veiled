@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vowkeeper_veiled:item/litany_scroll"
+  }
+}

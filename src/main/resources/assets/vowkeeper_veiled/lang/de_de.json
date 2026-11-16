@@ -1,0 +1,11 @@
+{
+  "item.vowkeeper_veiled.vow_candle": "Gelübdekerze",
+  "item.vowkeeper_veiled.veiled_wax": "Schleierwachs",
+  "item.vowkeeper_veiled.litany_scroll": "Litaneirolle",
+  "entity.vowkeeper_veiled.pilgrim": "Verhüllter Pilger",
+  "entity.vowkeeper_veiled.villager.votary": "Geweihter",
+  "entity.minecraft.villager.vowkeeper_veiled.votary": "Geweihter",
+  "item.vowkeeper_veiled.vow_candle.tip": "Brennt für einen Schweren Schwur oder eine Lossprechung.",
+  "item.vowkeeper_veiled.veiled_wax.tip": "Siegelt: Glut der Eile, Zwillingssiegel, Echosiegel, Omen.",
+  "item.vowkeeper_veiled.litany_scroll.tip": "Benutze sie, um deine Litanei zu hören. Ändern kannst du sie beim Geweihten oder beim Pilger."
+}

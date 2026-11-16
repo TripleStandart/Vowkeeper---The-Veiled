@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:candle",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "vowkeeper_veiled:vow_candle",
+    "count": 2
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "item.vowkeeper_veiled.vow_candle": "Vow Candle",
+  "item.vowkeeper_veiled.veiled_wax": "Veiled Wax",
+  "item.vowkeeper_veiled.litany_scroll": "Litany Scroll",
+  "entity.vowkeeper_veiled.pilgrim": "Hooded Pilgrim",
+  "entity.vowkeeper_veiled.villager.votary": "Votary",
+  "entity.minecraft.villager.vowkeeper_veiled.votary": "Votary",
+  "item.vowkeeper_veiled.vow_candle.tip": "Burns for a Weighted Oath or an Absolution.",
+  "item.vowkeeper_veiled.veiled_wax.tip": "Seals: Ember of Haste, Twin Seal, Echo Seal, Omen.",
+  "item.vowkeeper_veiled.litany_scroll.tip": "Use it to hear your Litany. Change it at a Votary or the Pilgrim."
+}

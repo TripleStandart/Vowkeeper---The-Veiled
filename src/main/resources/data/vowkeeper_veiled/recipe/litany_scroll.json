@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "vowkeeper_veiled:litany_scroll",
+    "count": 1
+  }
+}

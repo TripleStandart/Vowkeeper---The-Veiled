@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "vowkeeper_veiled",
+  "version": "${version}",
+  "name": "Vowkeeper: The Veiled",
+  "description": "Two faceless, hooded figures for your vows: the Votary, a villager who works at the Vow Altar, and the Hooded Pilgrim, who visits at most once a day. Bind vows with your own mantra, light candles on the Altar, pledge items to make vows worth more. Works with Vowkeeper (Super Productivity) and the stand-alone vow mod.",
+  "authors": ["Taskbound project"],
+  "icon": "assets/vowkeeper_veiled/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.veiled.Veiled"],
+    "client": ["net.veiled.client.VeiledClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "vowkeeper": ">=1.3.0"
+  }
+}

@@ -1,0 +1,74 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Vowkeeper (deps/vowkeeper) is built first so The Veiled can compile against it
+evaluationDependsOn(':vowkeeper')
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+loom {
+	// src/main = both sides (rules, server); src/client = client only (rite screen, the Pilgrim's look)
+	splitEnvironmentSourceSets()
+
+	mods {
+		"vowkeeper_veiled" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Vowkeeper's jar, built from deps/vowkeeper. The Veiled compiles against it and the test game (gradlew runClient)
+// loads it; it is not packed into The Veiled's jar. Players install both jars side by side.
+def vowkeeperJar = files(project(':vowkeeper').tasks.named('jar'))
+
+dependencies {
+	// Minecraft 26.x is not obfuscated, so there is no mappings line and nothing is remapped
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	compileOnly vowkeeperJar
+	clientCompileOnly vowkeeperJar
+	runtimeOnly vowkeeperJar
+
+	// the rite rules need no Minecraft
+	testImplementation platform("org.junit:junit-bom:5.12.2")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events "failed"
+		showStandardStreams = true
+	}
+}

@@ -1,0 +1,52 @@
+// Vowkeeper 1.3.0, the version The Veiled is built against. Only compiled here so The Veiled can see its classes;
+// its jar is never packed into The Veiled. Players install Vowkeeper's own release next to The Veiled.
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+loom {
+	// src/main = runs on both sides (rule engine, server); src/client = client only (HUD, Vowbook, SP reader)
+	splitEnvironmentSourceSets()
+
+	mods {
+		"vowkeeper" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	// Minecraft 26.x is not obfuscated, so there is no mappings line and nothing is remapped
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

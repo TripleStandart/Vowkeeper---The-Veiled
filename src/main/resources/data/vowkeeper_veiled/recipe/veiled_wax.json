@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honeycomb",
+    "minecraft:ink_sac",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "vowkeeper_veiled:veiled_wax",
+    "count": 1
+  }
+}
