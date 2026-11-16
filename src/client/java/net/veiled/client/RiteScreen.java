@@ -5,8 +5,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -20,8 +20,6 @@ import net.veiled.core.L;
 import net.veiled.core.Litany;
 import net.veiled.core.Model;
 import net.veiled.core.Rites;
-
-import org.lwjgl.glfw.GLFW;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -61,7 +59,13 @@ public class RiteScreen extends Screen {
 	String closingKey;
 	String makeTitle = "";
 	int makeGrade = 2, makeDeadline = 0;
-	boolean editTitle;
+	/**
+	 * Minecraft 26.x reads the keyboard through SDL, which only delivers typed letters while one of Minecraft's own
+	 * text boxes has the focus. So both text fields are real EditBoxes, drawn by this screen where they belong.
+	 */
+	EditBox mantraInput, nameInput;
+	/** where each box is drawn this frame (x, y, w), or null when it isn't shown */
+	int[] mantraRect, nameRect;
 	String litanyKind = "o";
 	int vowScroll, vowMax;
 	long lastRefresh, lastNanos;
@@ -113,6 +117,26 @@ public class RiteScreen extends Screen {
 		py = (height - ph) / 2;
 		OPEN = this;
 		setLang();
+		mantraInput = new EditBox(font, 0, 0, 200, 10, Component.literal("Mantra"));
+		mantraInput.setMaxLength(600);
+		mantraInput.setBordered(false);
+		mantraInput.setVisible(false);
+		mantraInput.setValue(typed);
+		mantraInput.setHint(Component.literal(L.t("Type the mantra above...")).withColor(FAINT & 0xFFFFFF));
+		mantraInput.setResponder(v -> {
+			if (v.length() > typed.length()) Sfx.play("type", 0.15f, 0.9f + (float) Math.random() * 0.2f);
+			typed = v;
+		});
+		addWidget(mantraInput);
+		nameInput = new EditBox(font, 0, 0, 200, 10, Component.literal("Name"));
+		nameInput.setMaxLength(60);
+		nameInput.setBordered(false);
+		nameInput.setVisible(false);
+		nameInput.setValue(makeTitle);
+		nameInput.setTextColor(PARCH);
+		nameInput.setHint(Component.literal("...").withColor(FAINT & 0xFFFFFF));
+		nameInput.setResponder(v -> makeTitle = v);
+		addWidget(nameInput);
 		if (FabricLoader.getInstance().isModLoaded("vowkeeper")) VkHook.sync();
 		Sfx.play(pilgrim() ? "bell" : "chime", 0.6f, pilgrim() ? 0.8f : 0.7f);
 	}
@@ -199,6 +223,8 @@ public class RiteScreen extends Screen {
 		if (System.currentTimeMillis() - lastRefresh > 3000) { lastRefresh = System.currentTimeMillis(); send("refresh", "", 0); }
 		Gfx g = new Gfx(graphics);
 		ui.begin(mouseX, mouseY);
+		mantraRect = null;
+		nameRect = null;
 
 		g.rect(px - 2, py - 2, pw + 4, ph + 4, 0xFF000000);
 		g.rect(px - 1, py - 1, pw + 2, ph + 2, border());
@@ -223,7 +249,38 @@ public class RiteScreen extends Screen {
 			float a = (flashUntil - System.currentTimeMillis()) / 600f;
 			g.rect(px, py, pw, ph, Gfx.withAlpha(pilgrim() ? 0xB48CFF : 0xFFD86A, (int) (90 * a)));
 		}
+		placeInputs(graphics, mouseX, mouseY, delta);
 		ui.drawTooltip(g, width, height);
+	}
+
+	/** shows, moves and focuses the text boxes that were drawn this frame; hides the others */
+	void placeInputs(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		place(mantraInput, mantraRect);
+		place(nameInput, nameRect);
+		// typing the mantra: its box takes the keyboard at once
+		if (mantraRect != null && getFocused() != mantraInput) { setFocused(mantraInput); mantraInput.setFocused(true); }
+		if (mantraInput.isVisible()) mantraInput.extractRenderState(graphics, mouseX, mouseY, delta);
+		if (nameInput.isVisible()) nameInput.extractRenderState(graphics, mouseX, mouseY, delta);
+	}
+
+	void place(EditBox box, int[] r) {
+		if (r == null) {
+			if (box.isVisible()) {
+				box.setVisible(false);
+				box.setFocused(false);
+				if (getFocused() == box) setFocused(null);
+			}
+			return;
+		}
+		box.setVisible(true);
+		box.setX(r[0]);
+		box.setY(r[1]);
+		box.setWidth(r[2]);
+	}
+
+	boolean typingInBox() {
+		return (mantraInput != null && mantraInput.isVisible() && mantraInput.isFocused())
+			|| (nameInput != null && nameInput.isVisible() && nameInput.isFocused());
 	}
 
 	void header(Gfx g) {
@@ -563,11 +620,11 @@ public class RiteScreen extends Screen {
 	void makeTable(Gfx g, Entry e, int x, int y, int w, int bottom, float dt) {
 		g.text("Name the vow:", x, y + 3, DIM, false);
 		int bx = x + g.width("Name the vow: ") + 2, bw = w - (bx - x);
-		boolean hov = ui.region(bx, y, bw, 13, () -> { editTitle = true; typing = false; }, null, "The vow's name", "Click and type. Enter when done.");
-		g.rect(bx, y, bw, 13, editTitle ? accent() : hov ? 0xFF6A5A46 : 0xFF3A2A3C);
+		boolean focused = nameInput != null && nameInput.isFocused();
+		boolean hov = ui.tip(bx, y, bw, 13, "The vow's name", "Click and type. Enter when done.");
+		g.rect(bx, y, bw, 13, focused ? accent() : hov ? 0xFF6A5A46 : 0xFF3A2A3C);
 		g.rect(bx + 1, y + 1, bw - 2, 11, 0xFF120C14);
-		String shown = makeTitle + (editTitle && (System.currentTimeMillis() / 400) % 2 == 0 ? "_" : "");
-		g.text(g.fit(shown.isEmpty() ? "..." : shown, bw - 6), bx + 3, y + 3, makeTitle.isEmpty() ? FAINT : PARCH, false);
+		nameRect = new int[]{bx + 3, y + 3, bw - 6};
 		y += 17;
 		g.text("How hard:", x, y + 2, DIM, false);
 		int sx = x + g.width("How hard: ") + 2;
@@ -667,7 +724,12 @@ public class RiteScreen extends Screen {
 
 	// ------------------------------------------------------------------ the mantra
 
-	void resetChant() { chant = 0; typed = ""; lastWord = -1; }
+	void resetChant() {
+		chant = 0;
+		typed = "";
+		lastWord = -1;
+		if (mantraInput != null) mantraInput.setValue("");
+	}
 
 	boolean canType() { return pilgrim() || view.level >= 2; }
 
@@ -755,12 +817,13 @@ public class RiteScreen extends Screen {
 			int boxX = x + 4, boxW = w - 8 - (canTypeHere ? 62 : 0);
 			g.rect(boxX, by, boxW, 13, 0xFF0C080E);
 			g.outline(boxX, by, boxW, 13, accent());
-			String shown = typed + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : " ");
 			boolean wrong = Litany.normalize(typed).length() > matched;
-			String tail = shown;
-			while (tail.length() > 1 && g.width(tail) > boxW - 6) tail = tail.substring(1);
-			if (typed.isEmpty()) g.text("Type the mantra above...", boxX + 3, by + 3, FAINT, false);
-			else g.text(wrong ? g.fit(L.f("Wrong letter - Backspace:  %s", tail), boxW - 6) : tail, boxX + 3, by + 3, wrong ? RED : PARCH, false);
+			mantraInput.setTextColor(wrong ? RED : PARCH);
+			mantraRect = new int[]{boxX + 3, by + 3, boxW - 6};
+			if (wrong) {
+				g.rect(x, y - 11, w, 10, 0xFF1A1420);
+				g.text(g.fit("Wrong letter: press Backspace", w - 4), x + 2, y - 10, RED, false);
+			}
 			ui.tip(boxX, by, boxW, 13, "Speak it yourself", "Type the mantra exactly as it stands above, from the first word. Case, spaces and punctuation don't matter.",
 				"Backspace fixes a wrong letter. When the last word lights up, the rite is done.");
 		} else {
@@ -774,7 +837,7 @@ public class RiteScreen extends Screen {
 			g.bar(barX, by + 4, barW, 6, progress, accent(), 0xFF0C080E);
 		}
 		if (canTypeHere) {
-			ui.button(g, x + w - 58, by, 54, typing ? "Chant" : "Type it", true, () -> { typing = !typing; editTitle = false; resetChant(); },
+			ui.button(g, x + w - 58, by, 54, typing ? "Chant" : "Type it", true, () -> { typing = !typing; resetChant(); },
 				typing ? "Chant instead" : "Speak it yourself", "Type the mantra yourself. If the vow is kept, it pays 5 % more. Case, spaces and punctuation don't matter.");
 		} else if (allowTyping) {
 			ui.tip(x + w - 58, by, 54, 13, "Speak it yourself", "From Cantor on, you can type the mantra yourself (+5 % if the vow is kept).");
@@ -803,6 +866,7 @@ public class RiteScreen extends Screen {
 					a.title = makeTitle; a.grade = makeGrade; a.deadline = makeDeadline;
 					send("make", GSON.toJson(a), 0);
 					makeTitle = "";
+					if (nameInput != null) nameInput.setValue("");
 				}
 				default -> { }
 			}
@@ -891,7 +955,6 @@ public class RiteScreen extends Screen {
 			holdMouse = true;
 			return true;
 		}
-		if (editTitle) editTitle = false;
 		boolean right = event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
 		if (ui.click(mx, my, right)) return true;
 		return super.mouseClicked(event, doubleClick);
@@ -909,48 +972,14 @@ public class RiteScreen extends Screen {
 		return true;
 	}
 
-	// Typing. Minecraft only sends typed characters (charTyped) while one of its own text boxes has the focus, so
-	// letters are also read from key presses (by the key's name in the player's keyboard layout). Whichever of the
-	// two arrives is used, never both.
-	boolean charEvents;
-	String lastKeyChar;
-	long lastKeyAt;
-
-	void addChar(String ch) {
-		if (editTitle) {
-			if (makeTitle.length() < 60) makeTitle += makeTitle.isEmpty() ? ch.toUpperCase() : ch;
-		} else if (typing) {
-			if (typed.length() < 600) typed += ch;
-			if (Character.isLetterOrDigit(ch.codePointAt(0))) Sfx.play("type", 0.15f, 0.9f + (float) Math.random() * 0.2f);
-		}
-	}
-
-	/** the character a key stands for in the current keyboard layout, or null */
-	static String keyChar(int key) {
-		if (key == InputConstants.KEY_SPACE) return " ";
-		try {
-			String name = GLFW.glfwGetKeyName(key, 0);
-			if (name != null && name.codePointCount(0, name.length()) == 1) return name;
-		} catch (Throwable ignored) { }
-		if (key >= 65 && key <= 90) return String.valueOf((char) (key + 32)); // A-Z (US layout) as a last resort
-		if (key >= 48 && key <= 57) return String.valueOf((char) key);
-		return null;
-	}
-
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		if (key == InputConstants.KEY_ESCAPE) return super.keyPressed(event);
-		if (editTitle || typing) {
-			if (key == InputConstants.KEY_BACKSPACE) {
-				if (editTitle && !makeTitle.isEmpty()) makeTitle = makeTitle.substring(0, makeTitle.length() - 1);
-				if (!editTitle && !typed.isEmpty()) typed = typed.substring(0, typed.length() - 1);
-			} else if (key == InputConstants.KEY_RETURN) {
-				editTitle = false;
-			} else if (!charEvents) {
-				String ch = keyChar(key);
-				if (ch != null) { addChar(ch); lastKeyChar = ch; lastKeyAt = System.currentTimeMillis(); }
-			}
+		if (typingInBox()) {
+			// Enter leaves the name box; everything else goes to the focused text box
+			if (key == InputConstants.KEY_RETURN && nameInput.isFocused()) { nameInput.setFocused(false); setFocused(null); return true; }
+			super.keyPressed(event);
 			return true;
 		}
 		if (key == InputConstants.KEY_SPACE) { holdKey = true; return true; }
@@ -961,21 +990,6 @@ public class RiteScreen extends Screen {
 	public boolean keyReleased(KeyEvent event) {
 		if (event.key() == InputConstants.KEY_SPACE) holdKey = false;
 		return super.keyReleased(event);
-	}
-
-	@Override
-	public boolean charTyped(CharacterEvent event) {
-		int cp = event.codepoint();
-		if (cp < 32) return false;
-		if (!editTitle && !typing) return false;
-		String ch = new String(Character.toChars(cp));
-		if (!charEvents) {
-			// the first character event: from now on these are used; drop it if its key press was already counted
-			charEvents = true;
-			if (lastKeyChar != null && lastKeyChar.equalsIgnoreCase(ch) && System.currentTimeMillis() - lastKeyAt < 250) return true;
-		}
-		addChar(ch);
-		return true;
 	}
 
 	@Override
