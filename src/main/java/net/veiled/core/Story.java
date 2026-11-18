@@ -12,6 +12,7 @@ import java.util.Map;
  * player with the rite screen, so everyone on a server speaks the same words.
  */
 public final class Story {
+	public List<String> _help = new ArrayList<>();
 	/** extra reward (percentage points) a line of each tier adds to a kindled vow when it's kept */
 	public List<Integer> tierBonus = new ArrayList<>(List.of(0, 1, 2, 3, 5));
 	public Lang en_us = new Lang();
@@ -83,6 +84,14 @@ public final class Story {
 
 	/** puts the built-in words wherever the file left something out (also adds new keys after an update) */
 	public Story fill() {
+		if (_help == null || _help.isEmpty()) _help = new ArrayList<>(List.of(
+			"Every word of the rites, in English (en_us) and German (de_de). Change any text; leave the {placeholders} in place.",
+			"mantra: {opening} {vow} {weight} {when} {closing}. weight: how each difficulty is spoken. when: how deadlines are spoken ({period} for habits).",
+			"openings / closings: the Litany lines in five tiers (Whispered, Spoken, Sworn, Graven, Dread); tierBonus is what a line of each tier adds (in %).",
+			"Players own lines by their position, so reword lines freely; adding or removing lines shifts which lines later players own.",
+			"English decides how many lines there are; a missing German line falls back to the English one.",
+			"rites: the name and description of each rite. lines: what the figures say (%s is filled in where it appears).",
+			"Type /veiled reload in the game after saving (or restart). A file with a mistake is kept as .broken and the old words stay."));
 		if (tierBonus == null || tierBonus.size() != 5) tierBonus = new ArrayList<>(List.of(0, 1, 2, 3, 5));
 		for (int i = 0; i < 5; i++) tierBonus.set(i, Math.max(0, Math.min(10, tierBonus.get(i) == null ? 0 : tierBonus.get(i))));
 		if (en_us == null) en_us = new Lang();

@@ -45,6 +45,25 @@ To build it yourself instead: install Java 25, run `.\gradlew.bat build` in this
 6. To see the other outcomes: kindle a vow and keep the candle in your inventory (kept = half, missed = candle lost),
    or leave it on the Altar past a deadline (it stays and falls a level).
 
+## Step 8b · Try the boons, tolls and Vesper
+
+1. Type `/veiled boon 3 3`. **You should see** a green chat line "Forge Ember: Haste 6 min, Fire Resistance 3 min,
+   3 Emerald..." and the effects in your inventory screen.
+2. Type `/veiled boon 3 3 lost`. **You should see** a red line "Cold Wax: Slowness 4 min, Weakness 4 min" (double, as if
+   the candle was lost).
+3. Type `/veiled vesper 5`. **You should see** a violet figure with seven small flames over her head appear a few
+   blocks away, and her greeting in chat. Right-click her: the normal trading screen with 9 wonders for emeralds.
+4. Hit her once. **You should see** her vanish in violet smoke.
+
+## Step 8c · Change the words
+
+1. Press Esc in the game, then open the instance folder (Prism: right-click the instance > **Folder**), then `config`.
+2. Open `vowkeeper_veiled_story.json` in Notepad. Change `"mantra"` under `"en_us"` to e.g.
+   `"{opening} Hear my oath: {vow}, {weight}, {when}. {closing}"` and save.
+3. In the game, type `/veiled reload`. **You should see** "The Veiled re-read its story, candles and Vesper files."
+4. Open a Votary's screen and pick a vow. **You should see** the new wording in the mantra.
+   If the chat says "Couldn't read ...", a comma or quote is missing; your file was saved as `.broken`.
+
 ## Step 9 · Try a pledge
 
 1. Carry 3 iron ingots (for an easy or medium vow). Pick **Votive Offering**, pick a vow, click the iron icon.
@@ -62,6 +81,7 @@ To build it yourself instead: install Java 25, run `.\gradlew.bat build` in this
 
 ## Settings
 
+- `config\vowkeeper_veiled_story.json`, `..._candles.json`, `..._vesper.json`: the words, boons and tolls, Vesper's wares (see the README).
 - `config\vowkeeper_veiled.json`: the Pilgrim's chances, `stayDays` (in-game days he stays at most, 0.1-2), `leaveAfterVowSeconds`, altar blocks, candles on/off, particles, test commands.
 - `saves\<world>\vowkeeper_veiled\<your-uuid>.json`: your Litany, kindled vows and pledges. `world.json`: each Votary's Devotion and the book of all kindled candles.
 

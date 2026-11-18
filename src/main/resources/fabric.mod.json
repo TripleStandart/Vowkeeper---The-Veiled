@@ -3,7 +3,7 @@
   "id": "vowkeeper_veiled",
   "version": "${version}",
   "name": "Vowkeeper: The Veiled",
-  "description": "Two faceless, hooded figures for your vows: the Votary, a villager who works at the Vow Altar, and the Hooded Pilgrim, who visits at most once a day. Kindle your vows into Vow Candles with a spoken mantra, let them burn on the Vow Altar, pledge items to make vows worth more. Works with Vowkeeper (Super Productivity) and the stand-alone vow mod.",
+  "description": "Two faceless, hooded figures for your vows: the Votary, a villager who works at the Vow Altar, and the Hooded Pilgrim, who visits at most once a day. Kindle your vows into Vow Candles with a spoken mantra, let them burn on the Vow Altar, pledge items to make vows worth more. Epic vows may bring Vesper, the Veiled Trader. Works with Vowkeeper (Super Productivity) and the stand-alone vow mod.",
   "authors": ["Taskbound project"],
   "icon": "assets/vowkeeper_veiled/icon.png",
   "environment": "*",

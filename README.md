@@ -1,4 +1,4 @@
-# Vowkeeper: The Veiled 0.2.0 (Minecraft Java 26.3, Fabric)
+# Vowkeeper: The Veiled 0.3.0 (Minecraft Java 26.3, Fabric)
 
 **Download:** the jar is on the [Releases](../../releases) page. Install it next to Vowkeeper and Fabric API.
 
@@ -41,6 +41,25 @@ your vows on the right, and tabs for **Wares** (emeralds) and your **Litany**.
 | Candle broken off the Altar while the vow is open | the vow breaks: 15 Debt x level, candle lost | - |
 
   Either way the flame goes out and the candle is blank again (keeps its level and name), ready for the next vow.
+- **Boons and tolls (0.3.0):** besides its Favor share, a candle gives a **boon** when its vow is kept and takes a
+  **toll** when it's missed. The *kind* depends on the vow's difficulty, the *strength* on the candle's level (numbers
+  below are per level). Kept elsewhere: half. Missed with the candle lost: double. Tolls are never random and can't hurt.
+
+| Difficulty | Boon (kept) | Toll (missed) |
+| --- | --- | --- |
+| trivial | **Hearthlight**: 8 XP, Regeneration 8 s | **Guttering**: Hunger 20 s |
+| easy | **Gilded Wick**: Luck 2 min, 3 gold nuggets, 12 % chance of golden carrots | **Leaden Wick**: Mining Fatigue 45 s |
+| medium | **Forge Ember**: Haste 2 min (II from level IV), Fire Resistance 1 min, 1 emerald, 12 % chance of a Common Cache | **Cold Wax**: Slowness + Weakness 45 s |
+| hard | **Soulflame**: Strength + Speed 90 s, 25 XP, 20 % chance of an enchanted book (certain at V), Uncommon Cache from level III | **Soot in the Eyes**: Darkness 15 s, Bad Luck 3 min, -15 XP |
+| epic | **Violet Vespers**: Hero of the Village 10 min (II from III), Absorption II 1 min, 50 XP, **Vesper** comes (40 % + 12 % per level), Rare Cache at V | **The Veil Turns Away**: Weakness II, Slowness, Mining Fatigue II 1 min, -30 XP, Vesper shuns you 1 day |
+
+- **Vesper, the Veiled Trader:** a tall figure in violet velvet and bone-white lace, a black lace veil where a face should
+  be, silver chains hung with charms, and a crown of seven violet-and-gold candle flames above her hood. She comes (at
+  most once a real day, 4-10 blocks from you, even underground) for a kept epic vow that burned in a candle, and trades
+  only with you, the normal Minecraft way, for emeralds: enchanted books at their highest level, enchanted diamond (at
+  level V netherite) gear, totems, golden and enchanted golden apples, templates, discs, the elytra, a heavy core, Vow
+  Candles of level III and V and more. Higher candle levels bring more deals (4 + level) and lower prices (5 % off per
+  level). She leaves after 15 minutes or soon after you've bought everything; she can't be hurt.
 - **Placing candles:** right-click a block with a candle: up to four share one spot, and right-click with an empty hand
   takes the last one back unharmed. On top of a Vow Altar only one kindled candle fits, and it can't be taken back: it
   burns until the vow ends (breaking it breaks the vow). Everyone sees the flames and colours; nobody else sees titles.
@@ -72,6 +91,20 @@ your vows on the right, and tabs for **Wares** (emeralds) and your **Litany**.
 
 Rewards from rites appear as reveals in the Vowbook (chips like "Candle III on the Altar +25%"), exactly like Vowkeeper's own.
 
+## Editing the words and numbers
+
+Three files in the `config` folder are meant for editing (they're created on the first start, with everything filled in;
+after saving, type `/veiled reload` in the game). Each starts with a `_help` list that explains it.
+
+| File | What's in it |
+| --- | --- |
+| `vowkeeper_veiled_story.json` | Every word of the rites, English and German: the mantra's shape (`{opening} I bind myself: {vow}, {weight}, {when}. {closing}`), how difficulties and deadlines are spoken, the 48 Litany lines by tier and the tier bonuses, every rite's name and description, and what the Pilgrim and Vesper say |
+| `vowkeeper_veiled_candles.json` | A candle's power (10 + 5 per level), the break-off Debt, and every boon and toll by difficulty: effects, XP, items, books, caches, Vesper's chance |
+| `vowkeeper_veiled_vesper.json` | Vesper's name, how long she stays, how many deals she brings, her discount, and her whole list of wares with weights and prices |
+
+A file with a mistake isn't lost: it's saved as `.broken`, the chat tells you, and the old words stay until it's fixed.
+On a server, the server's files count; they're sent to each player with the rite screen.
+
 ## Language
 
 English and German. The mod follows Minecraft's language (Options > Language; any "Deutsch" turns it German): the rite
@@ -93,14 +126,17 @@ Allowed in singleplayer, or on a server with `"testCommands": true` in `config/v
 
 - `/veiled pilgrim`: the Pilgrim comes now (stand outside, on the surface).
 - `/veiled devotion <1-200>`: adds Devotion to the Votary next to you (150 = Oracle).
+- `/veiled boon <difficulty 1-5> <level 1-5> [altar|elsewhere|missed|lost]`: gives a boon or toll now, to try them.
+- `/veiled vesper [level]`: Vesper comes now, with wares for that candle level.
+- `/veiled reload`: re-reads the story, candles and Vesper files.
 
 ## How it's built
 
 | Folder | What |
 | --- | --- |
-| `src/main/java/net/veiled/core` | Pure rules, no Minecraft: `Rites` (ranks, pledges, fair play, outcomes, the Pilgrim), `Litany`, `Days`, `Model` |
-| `src/test/java/.../RitesChecks.java` | 165 checks of every number above |
-| `src/main/java/net/veiled` | Server half: registration, the Pilgrim, Vow Candles (`VowCandleItem/Block/BlockEntity`, `CandleLedger`, `CandleData`), actions, upkeep, saving |
+| `src/main/java/net/veiled/core` | Pure rules, no Minecraft: `Rites` (ranks, pledges, fair play, outcomes, the Pilgrim), `Kindle`, `Boons`, `VesperDeals`, `Story`, `Litany`, `Days`, `Model` |
+| `src/test/java/.../RitesChecks.java` | 197 checks of every number above |
+| `src/main/java/net/veiled` | Server half: registration, the Pilgrim, Vesper (`Vesper`, `Wonders`), boons and tolls (`BoonGiver`), Vow Candles (`VowCandleItem/Block/BlockEntity`, `CandleLedger`, `CandleData`), actions, upkeep, saving |
 | `src/client/java/net/veiled/client/compat/VeiledJade.java` | The Jade plugin (loaded only when Jade is installed) |
 | `src/main/java/net/veiled/api/VowSource.java` | The interface a vow mod implements |
 | `src/main/java/net/vowkeeper/VeiledBridge.java` | Vowkeeper's `VowSource`. It sits in Vowkeeper's package inside this jar, so Vowkeeper needs no change |
