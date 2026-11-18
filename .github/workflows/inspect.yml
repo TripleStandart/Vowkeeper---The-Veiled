@@ -1,0 +1,57 @@
+name: Inspect (temporary)
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :vowkeeper:compileJava -q || true
+      - name: Look inside
+        run: |
+          C=$(find ~/.gradle -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          M=$(find ~/.gradle -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          F=$(find ~/.gradle -name 'fabric-*.jar' | tr '\n' ':')
+          CP="$C:$M:$F"
+          p() { echo "=== $1"; javap -cp "$CP" -public "$1" 2>&1 | grep -E "$2" | head -40; }
+          J=$(find ~/.gradle -path '*maven.modrinth*jade*' -name '*.jar' | grep -v sources | head -1); echo "JADE: $J"; CP="$CP:$J"
+          full() { echo "=== $1"; javap -cp "$CP" -protected "$1" 2>&1 | grep -E "$2"; }
+          full net.minecraft.core.Registry ' get\(|getValue\(|getOptional|getHolder|wrapAsHolder|containsKey'
+          full net.minecraft.core.HolderLookup\$RegistryLookup 'listElements|get\('
+          full net.minecraft.core.HolderGetter 'get\('
+          full net.minecraft.core.RegistryAccess 'lookupOrThrow|lookup\('
+          full net.minecraft.world.effect.MobEffectInstance 'public net'
+          full net.minecraft.world.entity.LivingEntity ' addEffect|hasEffect'
+          full net.minecraft.world.entity.player.Player 'giveExperiencePoints|giveExperienceLevels|addItem|getInventory|drop\('
+          full net.minecraft.world.item.trading.MerchantOffer 'public net.minecraft.world.item.trading.MerchantOffer\('
+          full net.minecraft.world.item.trading.ItemCost 'public'
+          full net.minecraft.world.item.trading.MerchantOffers 'public'
+          full net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader '.'
+          full net.minecraft.world.entity.npc.AbstractVillager 'getOffers|updateTrades|setOffers|offers|mobInteract|getTradingPlayer|notifyTrade|rewardTrade'
+          full net.minecraft.world.item.enchantment.EnchantmentHelper 'static'
+          full net.minecraft.world.item.enchantment.ItemEnchantments\$Mutable 'public'
+          full net.minecraft.world.item.enchantment.Enchantment 'public .*(canEnchant|areCompatible|getMaxLevel|getMinLevel|isSupportedItem|isPrimaryItem|description)'
+          full net.minecraft.tags.EnchantmentTags 'static'
+          full net.minecraft.core.component.DataComponents 'ENCHANTMENTS|STORED|CUSTOM_NAME|LORE|RARITY'
+          full net.minecraft.world.item.ItemStack ' enchant\(|isEnchantable|set\(|getHoverName'
+          full net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal 'public'
+          full net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal 'public'
+          full net.minecraft.world.entity.Entity 'setCustomName|setCustomNameVisible|addTag|getTags'
+          full net.minecraft.world.entity.Mob 'addAdditionalSaveData|readAdditionalSaveData'
+          full net.minecraft.world.entity.npc.villager.AbstractVillager 'getOffers|updateTrades|offers|mobInteract'
+          echo "=== goal classes"; unzip -l "$M" | awk '{print $4}' | grep -E 'TradeWithPlayer|LookAtTradingPlayer|AbstractVillager.class|MerchantOffer.class|ItemCost.class' 
+          echo "=== skip jade"; exit 0
+          echo "=== jade classes"; unzip -l "$J" | awk '{print $4}' | grep -E '^snownee/jade/api/[A-Za-z]+\.class' | head -60
+          full snownee.jade.api.IWailaPlugin '.'
+          full snownee.jade.api.IWailaClientRegistration 'registerBlockComponent|registerBlockIcon'
+          full snownee.jade.api.IBlockComponentProvider '.'
+          full snownee.jade.api.IComponentProvider '.'
+          full snownee.jade.api.IToggleableProvider '.'
+          full snownee.jade.api.IJadeProvider '.'
+          full snownee.jade.api.BlockAccessor 'public'
+          full snownee.jade.api.Accessor 'getPlayer|getLevel|getServerData'
+          full snownee.jade.api.ITooltip 'add|append'
+          full snownee.jade.api.WailaPlugin '.'
+          unzip -p "$J" fabric.mod.json | head -60
