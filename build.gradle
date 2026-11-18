@@ -14,6 +14,11 @@ base {
 
 repositories {
 	mavenCentral()
+	// Jade (optional; The Veiled shows candle details in it when it's installed)
+	exclusiveContent {
+		forRepository { maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
 }
 
 loom {
@@ -37,6 +42,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	clientCompileOnly "maven.modrinth:jade:${project.jade_version}"
 
 	compileOnly vowkeeperJar
 	clientCompileOnly vowkeeperJar
