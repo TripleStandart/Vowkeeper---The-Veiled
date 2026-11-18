@@ -1,6 +1,5 @@
 package net.veiled;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +36,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * (level, vow, name) in the block entity, and its wax is tinted by its vow's difficulty.
  */
 public class VowCandleBlock extends BaseEntityBlock {
-	public static final MapCodec<VowCandleBlock> CODEC = simpleCodec(VowCandleBlock::new);
 	public static final IntegerProperty CANDLES = IntegerProperty.create("candles", 1, 4);
 	public static final BooleanProperty ON_ALTAR = BooleanProperty.create("on_altar");
 	public static final BooleanProperty LIT = BooleanProperty.create("lit");
@@ -57,9 +55,6 @@ public class VowCandleBlock extends BaseEntityBlock {
 		super(p);
 		registerDefaultState(defaultBlockState().setValue(CANDLES, 1).setValue(ON_ALTAR, false).setValue(LIT, false));
 	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(CANDLES, ON_ALTAR, LIT); }
