@@ -54,8 +54,8 @@ public final class Rites {
 	 * @param target "vow" | "habit" | "missed" | "trial" | "vault" | "none"
 	 */
 	public record Def(String id, String label, int rank, String target, String blurb) {
-		public String label() { return L.t(label); }
-		public String blurb() { return L.t(blurb); }
+		public String label() { return Story.rite(id, "name", label); }
+		public String blurb() { return Story.rite(id, "blurb", blurb); }
 	}
 
 	public static final List<Def> VOTARY_RITES = List.of(
@@ -72,8 +72,8 @@ public final class Rites {
 	);
 
 	public record PilgrimRite(String id, String label, String rarity, int weight, String target, String blurb) {
-		public String label() { return L.t(label); }
-		public String blurb() { return L.t(blurb); }
+		public String label() { return Story.rite("pilgrim_" + id, "name", label); }
+		public String blurb() { return Story.rite("pilgrim_" + id, "blurb", blurb); }
 		public String rarity() { return L.t(rarity); }
 	}
 
@@ -476,4 +476,13 @@ public final class Rites {
 		new Model.Ware("c_totem", "minecraft:totem_of_undying", 1, 20, 0, "Totem of Undying"),
 		new Model.Ware("c_disc", "minecraft:disc_fragment_5", 1, 6, 0, "Disc Fragment")
 	);
+
+	/** every rite as {id, English name, English description}, for the story file */
+	public static java.util.List<String[]> allRiteTexts() {
+		java.util.List<String[]> out = new java.util.ArrayList<>();
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (Def d : VOTARY_RITES) if (seen.add(d.id())) out.add(new String[]{d.id(), d.label, d.blurb});
+		for (PilgrimRite r : PILGRIM_POOL) if (seen.add("pilgrim_" + r.id())) out.add(new String[]{"pilgrim_" + r.id(), r.label, r.blurb});
+		return out;
+	}
 }

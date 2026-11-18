@@ -17,7 +17,7 @@ jobs:
           CP="$C:$M:$F"
           p() { echo "=== $1"; javap -cp "$CP" -public "$1" 2>&1 | grep -E "$2" | head -40; }
           J=$(find ~/.gradle -path '*maven.modrinth*jade*' -name '*.jar' | grep -v sources | head -1); echo "JADE: $J"; CP="$CP:$J"
-          full() { echo "=== $1"; javap -cp "$CP" -protected "$1" 2>&1 | grep -E "$2"; }
+          full() { echo "=== $1"; javap -cp "$CP" -protected "$1" 2>&1 | grep -E "$2" || true; }
           full net.minecraft.core.Registry ' get\(|getValue\(|getOptional|getHolder|wrapAsHolder|containsKey'
           full net.minecraft.core.HolderLookup\$RegistryLookup 'listElements|get\('
           full net.minecraft.core.HolderGetter 'get\('
