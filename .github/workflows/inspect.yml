@@ -1,0 +1,45 @@
+name: Inspect (temporary)
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :vowkeeper:compileJava -q || true
+      - name: Look inside
+        run: |
+          C=$(find ~/.gradle -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          M=$(find ~/.gradle -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          F=$(find ~/.gradle -name 'fabric-*.jar' | tr '\n' ':')
+          CP="$C:$M:$F"
+          p() { echo "=== $1"; javap -cp "$CP" -public "$1" 2>&1 | grep -E "$2" | head -40; }
+          p net.minecraft.core.component.DataComponentType 'builder|static'
+          p 'net.minecraft.core.component.DataComponentType$Builder' 'public'
+          p net.minecraft.world.item.component.CustomModelData '\('
+          p net.minecraft.world.item.Item 'useOn|getName|isFoil|appendHoverText|verifyComponents|use\('
+          p net.minecraft.world.item.context.UseOnContext 'public'
+          p net.minecraft.world.level.block.entity.BlockEntity 'save|load|Update|preRemove|setChanged|BlockEntity\(|collectImplicit|applyImplicit'
+          p net.minecraft.world.level.block.BaseEntityBlock 'public|protected'
+          p net.minecraft.world.level.block.Block 'animateTick|useWithoutItem|useItemOn|canSurvive|updateShape|getShape|createBlockStateDefinition|registerDefaultState|playerWillDestroy|getStateForPlacement|onRemove|affectNeighborsAfterRemoval|getCloneItemStack|spawnAfterBreak'
+          javap -cp "$CP" -protected net.minecraft.world.level.block.state.BlockBehaviour | grep -E 'animateTick|useWithoutItem|useItemOn|canSurvive|updateShape|getShape|affectNeighborsAfterRemoval|onRemove|getCloneItemStack|spawnAfterBreak|playerWillDestroy|getLightEmission|codec'
+          p 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' 'lightLevel|noOcclusion|strength|sound|instabreak|setId|of\('
+          p net.minecraft.world.level.block.entity.BlockEntityType '\(|Builder|static'
+          p net.minecraft.world.level.storage.ValueOutput 'public'
+          p net.minecraft.world.level.storage.ValueInput 'public'
+          p net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket 'create'
+          p net.minecraft.world.level.block.EntityBlock 'public'
+          p net.minecraft.world.level.block.state.properties.IntegerProperty 'create'
+          p net.minecraft.world.level.block.state.properties.BooleanProperty 'create'
+          p net.minecraft.world.InteractionResult 'static'
+          p net.minecraft.world.level.block.SoundType 'CANDLE'
+          p net.minecraft.world.item.BlockItem 'BlockItem\('
+          p net.minecraft.world.level.Level 'sendBlockUpdated|setBlock\(|removeBlock|destroyBlock'
+          echo "=== fabric color / blockentity classes"
+          for f in $(find ~/.gradle -name 'fabric-*.jar'); do unzip -l $f | grep -iE 'ColorProvider|BlockColor|ItemColor|BlockEntityType.*Builder|BlockRenderLayer|ChunkSectionLayer' | awk '{print $4}'; done | sort -u | head -30
+          echo "=== client color"
+          unzip -l $C | grep -iE 'color/block/BlockColor|BlockColors|BlockTintSource|ItemTintSource' | awk '{print $4}' | head
+          p net.minecraft.client.color.block.BlockColor 'public'
+          p net.minecraft.client.color.block.BlockColors 'register|public'
