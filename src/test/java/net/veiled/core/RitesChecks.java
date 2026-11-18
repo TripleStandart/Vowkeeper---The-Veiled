@@ -312,6 +312,78 @@ public final class RitesChecks {
 		}
 		eq("back to English", "Oracle", Rites.title(5));
 
+		// ---- boons and tolls (0.3.0)
+		java.util.function.DoubleSupplier never = () -> 0.999, always = () -> 0.0;
+		Boons.Table bt = Boons.defaults();
+		var medKept = Boons.resolve(bt.boons.get("medium"), 3, 1.0, false, never);
+		eq("medium boon III: haste 120 s x 3", 7200, medKept.get(0).ticks());
+		eq("medium boon III: haste I below level 4", 0, medKept.get(0).amplifier());
+		eq("medium boon III: 3 emeralds", 3, medKept.stream().filter(x -> x.type().equals("item")).findFirst().get().amount());
+		check("medium boon: cache only on a lucky roll", medKept.stream().noneMatch(x -> x.type().equals("cache")));
+		check("medium boon: lucky roll gives a cache", Boons.resolve(bt.boons.get("medium"), 3, 1.0, false, always).stream().anyMatch(x -> x.type().equals("cache")));
+		eq("medium boon IV: haste II", 1, Boons.resolve(bt.boons.get("medium"), 4, 1.0, false, never).get(0).amplifier());
+		var half = Boons.resolve(bt.boons.get("medium"), 3, 0.5, false, never);
+		eq("kept elsewhere: half the haste", 3600, half.get(0).ticks());
+		eq("kept elsewhere: 2 emeralds (1.5 rounded)", 2, half.stream().filter(x -> x.type().equals("item")).findFirst().get().amount());
+		check("hard boon I: no uncommon cache yet", Boons.resolve(bt.boons.get("hard"), 2, 1.0, false, never).stream().noneMatch(x -> x.type().equals("cache")));
+		check("hard boon III: uncommon cache", Boons.resolve(bt.boons.get("hard"), 3, 1.0, false, never).stream().anyMatch(x -> x.type().equals("cache") && x.id().equals("uncommon")));
+		check("hard boon V: the book is certain", Boons.resolve(bt.boons.get("hard"), 5, 1.0, false, () -> 0.99).stream().anyMatch(x -> x.type().equals("book")));
+		check("epic boon V: Vesper certain on the Altar", Boons.resolve(bt.boons.get("epic"), 5, 1.0, false, () -> 0.99).stream().anyMatch(x -> x.type().equals("vesper")));
+		check("epic boon V elsewhere: Vesper not certain", Boons.resolve(bt.boons.get("epic"), 5, 0.5, false, () -> 0.99).stream().noneMatch(x -> x.type().equals("vesper")));
+		var epicToll = Boons.resolve(bt.tolls.get("epic"), 2, 2.0, true, always);
+		eq("epic toll II, candle lost: shun 4 days", 4, epicToll.stream().filter(x -> x.type().equals("shun")).findFirst().get().amount());
+		eq("epic toll II, candle lost: 120 xp drained", 120, epicToll.stream().filter(x -> x.type().equals("xpdrain")).findFirst().get().amount());
+		Boons.Rite evil = new Boons.Rite();
+		Boons.Gift w = new Boons.Gift(); w.type = "effect"; w.id = "minecraft:wither"; w.secondsPerLevel = 30; evil.gifts.add(w);
+		Boons.Gift it = new Boons.Gift(); it.type = "item"; it.id = "minecraft:diamond"; it.perLevel = 1; evil.gifts.add(it);
+		Boons.Gift lucky = new Boons.Gift(); lucky.type = "effect"; lucky.id = "minecraft:slowness"; lucky.secondsPerLevel = 10; lucky.chancePerLevel = 1; evil.gifts.add(lucky);
+		var ev = Boons.resolve(evil, 5, 1.0, true, never);
+		eq("tolls never use harmful effects or give items, and never roll", 1, ev.size());
+		eq("the one toll left is the slowness", "minecraft:slowness", ev.get(0).id());
+		check("tolls ignore the chance", ev.get(0).ticks() == 1000);
+		Boons.Table edited = new Boons.Table(); edited.powerBase = 20; edited.powerPerLevel = 10;
+		Boons.use(edited);
+		eq("power from the file: 20 + 10 x 2", 40, Kindle.power(2));
+		Boons.use(Boons.defaults());
+		eq("power back to default", 20, Kindle.power(2));
+
+		// ---- Vesper's deals (0.3.0)
+		VesperDeals.Table vt = VesperDeals.defaults();
+		java.util.Random rr = new java.util.Random(5);
+		var picks1 = VesperDeals.draw(vt, 1, rr::nextDouble);
+		eq("Vesper at level I brings 5 deals", 5, picks1.size());
+		eq("Vesper at level V brings 9 deals", 9, VesperDeals.draw(vt, 5, rr::nextDouble).size());
+		boolean lowOk = true;
+		for (int i = 0; i < 200; i++) for (var pk : VesperDeals.draw(vt, 1, rr::nextDouble)) if (pk.deal().fromLevel > 1) lowOk = false;
+		check("level I never brings level-V wares (elytra, netherite tools)", lowOk);
+		boolean perOk = true;
+		for (int i = 0; i < 200; i++) {
+			var mm = new java.util.HashMap<VesperDeals.Deal, Integer>();
+			for (var pk : VesperDeals.draw(vt, 5, rr::nextDouble)) mm.merge(pk.deal(), 1, Integer::sum);
+			for (var e : mm.entrySet()) if (e.getValue() > e.getKey().maxPerVisit) perOk = false;
+		}
+		check("no deal more often than maxPerVisit (books up to 3)", perOk);
+		VesperDeals.Deal tot = vt.deals.stream().filter(x -> "minecraft:totem_of_undying".equals(x.id)).findFirst().get();
+		eq("totem at level I, top price 12 less 5 %", 11, VesperDeals.price(vt, tot, 1, 0.999));
+		eq("totem at level V, lowest price 8 less 25 %", 6, VesperDeals.price(vt, tot, 5, 0.0));
+
+		// ---- story file (0.3.0)
+		Story st = Story.defaults();
+		st.en_us.mantra = "{opening} Hear my oath: {vow} ({weight}), {when}. {closing}";
+		st.en_us.weight.put("hard", "a mountain");
+		st.en_us.when.put("third", "by the third night");
+		st.en_us.openings.get(0).set(0, "By salt and by stone,");
+		st.en_us.closings.get(4).add("And the Veil said nothing.");
+		Story.use(st);
+		eq("story mantra", "By salt and by stone, Hear my oath: Climb (a mountain), by the third night. What I promise, I keep.",
+			Litany.mantra("o1", "c1", "Climb", 4, Litany.deadlinePhrase(NOW + 2 * Days.DAY, NOW, Z, 4, false, null)));
+		eq("story: a new Dread closing", 25, Litany.CLOSINGS.size());
+		eq("story: new line is Dread", 4, Litany.tier("c25"));
+		eq("story: Dread bonus", 5, Litany.bonus("c25"));
+		Story.use(Story.defaults());
+		eq("story back to default", "By ember and by ink,", Litany.text("o1"));
+		eq("starting lines", 8, Litany.starting().size());
+
 		List<String> out = new java.util.ArrayList<>();
 		out.add(passed + " checks passed, " + FAILED.size() + " failed");
 		out.addAll(FAILED);

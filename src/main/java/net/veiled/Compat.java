@@ -306,23 +306,34 @@ public final class Compat {
 
 	/** places the Pilgrim 24-40 blocks from the player, on the surface, under open sky; null if no spot was found */
 	public static Pilgrim spawnPilgrim(ServerPlayer player, int minDist, int maxDist) {
+		Pilgrim pg = spawnNear(player, Content.PILGRIM, minDist, maxDist, false);
+		if (pg != null) pg.setDespawnDelay(2 * 24000 + 1200); // a safety net: the visit itself ends him after at most 2 in-game days
+		return pg;
+	}
+
+	/** puts a figure on open ground between minDist and maxDist blocks from the player (null if there's no spot) */
+	public static <T extends net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader> T spawnNear(ServerPlayer player, net.minecraft.world.entity.EntityType<T> type, int minDist, int maxDist, boolean underRoof) {
 		ServerLevel level = level(player);
 		var rnd = level.getRandom();
-		for (int tries = 0; tries < 20; tries++) {
+		for (int tries = 0; tries < 30; tries++) {
 			double ang = rnd.nextDouble() * Math.PI * 2;
 			double dist = minDist + rnd.nextDouble() * (maxDist - minDist);
 			BlockPos probe = BlockPos.containing(player.getX() + Math.cos(ang) * dist, player.getY(), player.getZ() + Math.sin(ang) * dist);
 			if (!level.isLoaded(probe)) continue;
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, probe);
-			if (Math.abs(top.getY() - player.getY()) > 12) continue;
+			// under a roof (a cave, a house): try the player's own floor height instead
+			if (Math.abs(top.getY() - player.getY()) > 12) {
+				if (!underRoof) continue;
+				top = BlockPos.containing(probe.getX(), player.getY(), probe.getZ());
+				if (!level.getBlockState(top.below()).isFaceSturdy(level, top.below(), net.minecraft.core.Direction.UP)) continue;
+			}
 			if (!level.getFluidState(top).isEmpty() || !level.getFluidState(top.below()).isEmpty()) continue;
 			if (!level.getBlockState(top).isAir() || !level.getBlockState(top.above()).isAir()) continue;
-			Pilgrim pg = Content.PILGRIM.create(level, EntitySpawnReason.EVENT);
-			if (pg == null) return null;
-			pg.setPos(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
-			pg.setDespawnDelay(2 * 24000 + 1200); // a safety net: the visit itself ends him after at most 2 in-game days
-			level.addFreshEntity(pg);
-			return pg;
+			T e = type.create(level, EntitySpawnReason.EVENT);
+			if (e == null) return null;
+			e.setPos(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+			level.addFreshEntity(e);
+			return e;
 		}
 		return null;
 	}

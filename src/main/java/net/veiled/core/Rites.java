@@ -393,6 +393,11 @@ public final class Rites {
 			out.add("- " + L.f("Missed elsewhere: +%s Debt, and the candle is lost", mOff.debt));
 		}
 		out.add("- " + L.f("Broken off the Altar: +%s Debt, and the candle is lost", Kindle.breakDebt(level)));
+		// what the candle itself gives and takes, by the vow's difficulty
+		String key = Boons.gradeKey(v.grade);
+		out.add("+ " + L.f("Boon on the Altar: %s", Boons.summary(Boons.get().boons.get(key), level, 1.0, false)));
+		if (v.deadline != null && v.penalty > 0)
+			out.add("- " + L.f("Toll on the Altar: %s (double if the candle wasn't there)", Boons.summary(Boons.get().tolls.get(key), level, 1.0, true)));
 		return out;
 	}
 

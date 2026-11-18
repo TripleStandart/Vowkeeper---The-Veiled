@@ -20,12 +20,15 @@ public final class Kindle {
 	public static final int MAX_LEVEL = 5;
 
 	/** the candle's own share of the reward bonus, in percent */
-	public static int power(int level) { return 10 + 5 * clamp(level); }
+	/** set from the candles file (Boons.use) */
+	public static volatile int POWER_BASE = 10, POWER_PER_LEVEL = 5, BREAK_DEBT = 15;
+
+	public static int power(int level) { return POWER_BASE + POWER_PER_LEVEL * clamp(level); }
 
 	public static int clamp(int level) { return Math.max(1, Math.min(MAX_LEVEL, level)); }
 
 	/** Debt for breaking a burning candle off the Altar */
-	public static int breakDebt(int level) { return 15 * clamp(level); }
+	public static int breakDebt(int level) { return BREAK_DEBT * clamp(level); }
 
 	public static String roman(int level) {
 		return switch (clamp(level)) { case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV"; default -> "V"; };

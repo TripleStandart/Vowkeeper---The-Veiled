@@ -106,6 +106,7 @@ public final class Server {
 		if (s == null) return;
 		Model.View v = view(p, s);
 		v.open = open;
+		if (open) { v.story = net.veiled.core.Story.get(); v.boons = net.veiled.core.Boons.get(); }
 		ServerPlayNetworking.send(p, new Net.Open(Store.GSON.toJson(v)));
 	}
 
@@ -318,7 +319,7 @@ public final class Server {
 		String kind = r.kind == null ? "" : r.kind;
 		boolean fromPilgrim = "pilgrim".equals(s.mode);
 		if (fromPilgrim) {
-			if (pr.visit == null || !pr.visit.offers.contains(kind)) { deny(p, "He doesn't offer that tonight."); return; }
+			if (pr.visit == null || !pr.visit.offers.contains(kind)) { deny(p, net.veiled.core.Story.line("pilgrimNoOffer", "He doesn't offer that tonight.")); return; }
 			if (pr.visit.used.contains(kind)) { deny(p, "Each of his rites can be done once a visit."); return; }
 		}
 		Model.Vow v = Sources.find(p, r.source, r.vow);
@@ -411,7 +412,7 @@ public final class Server {
 		boolean fromPilgrim = "pilgrim".equals(s.mode);
 		VowSource led = Sources.ledger();
 		if (fromPilgrim) {
-			if (pr.visit == null || !pr.visit.offers.contains(kind)) { deny(p, "He doesn't offer that tonight."); return; }
+			if (pr.visit == null || !pr.visit.offers.contains(kind)) { deny(p, net.veiled.core.Story.line("pilgrimNoOffer", "He doesn't offer that tonight.")); return; }
 			if (pr.visit.used.contains(kind) && !kind.equals(Rites.WAXASH)) { deny(p, "Each of his rites can be done once a visit."); return; }
 		} else {
 			Rites.Def d = Rites.def(kind);
@@ -475,7 +476,7 @@ public final class Server {
 		if (src == null) { deny(p, "Vows can't be made in the game without the stand-alone vow mod."); return; }
 		boolean rain = "pilgrim".equals(s.mode);
 		if (rain && (pr.visit == null || !pr.visit.offers.contains(Rites.RAINVOW) || pr.visit.used.contains(Rites.RAINVOW))) {
-			deny(p, "He doesn't offer that tonight."); return;
+			deny(p, net.veiled.core.Story.line("pilgrimNoOffer", "He doesn't offer that tonight.")); return;
 		}
 		String title = Litany.clean(r.title);
 		if (title.length() < 2) { deny(p, "Give the vow a name."); return; }
@@ -537,7 +538,7 @@ public final class Server {
 	public static void playScroll(ServerPlayer p) {
 		Model.PlayerRites pr = Store.rites(p.getUUID());
 		L.use(Compat.lang(p));
-		try { Compat.message(p, L.f("%s I bind myself: %s, %s, %s. %s", Litany.text(pr.opening), "...", "...", "...", Litany.text(pr.closing)).replace("..., ..., ...", "..."), 0xE8DCC0); }
+		try { Compat.message(p, Litany.mantraShape(pr.opening, pr.closing), 0xE8DCC0); }
 		finally { L.clear(); }
 		Compat.sound(Compat.level(p), p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.6f);
 	}

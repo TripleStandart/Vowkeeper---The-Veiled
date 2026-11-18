@@ -178,6 +178,71 @@ pilgrim = figure(robe=(16, 16, 19, 255), robe_dark=(9, 9, 11, 255), robe_light=(
                  face=(0, 0, 0, 255), overlay=False, pilgrim=True)
 pilgrim.save(os.path.join(base, "textures/entity/pilgrim.png"))
 
+# Vesper, the Veiled Trader: violet velvet, bone-white lace, a black lace veil, silver chains with charms, and a crown
+# of seven candles on her hood (their flames are particles in the game)
+def vesper_skin():
+    vr = random.Random(11)
+    violet, violet_dark, violet_light = (74, 30, 104, 255), (44, 16, 64, 255), (120, 66, 160, 255)
+    bone, silver, gold, amethyst = (236, 226, 204, 255), (190, 196, 210, 255), (214, 176, 84, 255), (178, 120, 236, 255)
+    im = figure(robe=violet, robe_dark=violet_dark, robe_light=violet_light, trim=bone, face=(0, 0, 0, 255), overlay=False, pilgrim=False)
+    # the veil: black lace over the faceless void, a scalloped hem
+    head = box_faces(0, 0, 8, 10, 8)
+    x0, y0, x1, y1 = head["front"]
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if (x + y) % 3 == 0:
+                px(im, x, y, (28, 14, 36, 255))
+    for x in range(x0, x1, 2):
+        px(im, x, y1 - 1, (52, 26, 66, 255))
+    # the crown of candles on the hood: wax stubs around the top, drips down the sides
+    hat = box_faces(32, 0, 8, 10, 8)
+    tx0, ty0, tx1, ty1 = hat["top"]
+    ring = [(tx0, ty0), (tx0 + 3, ty0), (tx1 - 1, ty0), (tx1 - 1, ty0 + 4), (tx1 - 1, ty1 - 1), (tx0 + 3, ty1 - 1), (tx0, ty1 - 1)]
+    for (x, y) in ring:
+        px(im, x, y, bone)
+    for side in ("front", "back", "left", "right"):
+        sx0, sy0, sx1, sy1 = hat[side]
+        for x in range(sx0, sx1, 3):
+            px(im, x, sy0, bone)
+            px(im, x, sy0 + 1, (220, 210, 190, 255))
+            if vr.random() < 0.6:
+                px(im, x, sy0 + 2, (200, 190, 170, 255))
+    # silver chains across the chest with charms: a key, a bell, a moon
+    body = box_faces(16, 20, 8, 12, 6)
+    bx0, by0, bx1, by1 = body["front"]
+    for i in range(8):
+        px(im, bx0 + i, by0 + 2 + i // 2, silver)
+        px(im, bx1 - 1 - i, by0 + 5 + i // 2, silver)
+    px(im, bx0 + 2, by0 + 4, gold)
+    px(im, bx0 + 5, by0 + 7, amethyst)
+    px(im, bx0 + 3, by0 + 9, silver)
+    # the long robe: bone lace at the hem, a violet sheen, amethyst beads down the front
+    jacket = box_faces(0, 38, 8, 20, 6)
+    for k in ("front", "back", "left", "right"):
+        jx0, jy0, jx1, jy1 = jacket[k]
+        for x in range(jx0, jx1):
+            px(im, x, jy1 - 1, bone)
+            if x % 2 == 0:
+                px(im, x, jy1 - 2, bone)
+            if vr.random() < 0.35:
+                px(im, x, vr.randint(jy0 + 2, jy1 - 5), violet_light)
+    jx0, jy0, jx1, jy1 = jacket["front"]
+    for y in range(jy0 + 2, jy1 - 3, 3):
+        px(im, (jx0 + jx1) // 2, y, amethyst)
+    # pale, gloved hands holding a little lantern of wonders
+    arms = box_faces(40, 38, 8, 4, 4)
+    ax0, ay0, ax1, ay1 = arms["front"]
+    for x in range(ax0 + 2, ax1 - 2):
+        for y in range(ay0, ay1):
+            px(im, x, y, (214, 206, 220, 255))
+    px(im, (ax0 + ax1) // 2, ay0 + 1, gold)
+    px(im, (ax0 + ax1) // 2 - 1, ay0 + 2, (255, 214, 120, 255))
+    return im
+
+_state = rnd.getstate()
+vesper_skin().save(os.path.join(base, "textures/entity/vesper.png"))
+rnd.setstate(_state)  # so the textures after it stay the same
+
 # ------------------------------------------------------------------ items (16x16)
 
 def icon(rows, pal):

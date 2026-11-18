@@ -165,6 +165,15 @@ public final class Model {
 		public String lastVisitDay, rolledDay;
 		public int visits;
 		public Visit visit;
+		/** Vesper stays away until then (a missed epic candle) */
+		public long shunUntil;
+		/** the real day she last came (at most once a day) */
+		public String vesperDay;
+		public int vesperVisits;
+		/** a boon promised Vesper (the candle's level) but she hasn't found a spot yet */
+		public int vesperOwed;
+		public long vesperOwedUntil;
+		public String vesperOwedFor;
 		/** fragments given by Votary level-ups (villager uuid + level) so each is given once */
 		public Set<String> levelGifts = new LinkedHashSet<>();
 
@@ -189,14 +198,26 @@ public final class Model {
 	}
 
 	/** world-wide: world/vowkeeper_veiled/world.json */
+	/** Vesper, the Veiled Trader: who she came for, for how long, and at which candle level */
+	public static class VesperVisit {
+		public String owner, title;
+		public int level;
+		public long arrive, leave;
+		/** set when everything is sold: she leaves a little later */
+		public long soldOutAt;
+	}
+
 	public static class World {
 		public Map<String, Votary> votaries = new LinkedHashMap<>();
 		/** candles that carry a vow, or whose outcome hasn't reached the item yet, by candle id */
 		public Map<String, CandleState> candles = new LinkedHashMap<>();
+		/** Vesper's visits by her entity id */
+		public Map<String, VesperVisit> vespers = new LinkedHashMap<>();
 
 		public World upgrade() {
 			if (votaries == null) votaries = new LinkedHashMap<>();
 			if (candles == null) candles = new LinkedHashMap<>();
+			if (vespers == null) vespers = new LinkedHashMap<>();
 			return this;
 		}
 	}
@@ -230,6 +251,9 @@ public final class Model {
 		public String mode;
 		/** true only when the player just right-clicked the figure (other views only refresh an open screen) */
 		public boolean open;
+		/** the server's words and candle rules (sent when the screen opens, so everyone on a server sees the same) */
+		public Story story;
+		public Boons.Table boons;
 		public int entity;
 		public long now;
 		public int level, devotion, nextAt;

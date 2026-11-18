@@ -13,6 +13,7 @@ import net.veiled.core.Days;
 import net.veiled.core.Kindle;
 import net.veiled.core.L;
 import net.veiled.core.Litany;
+import net.veiled.core.Story;
 import net.veiled.core.Model;
 import net.veiled.core.Rites;
 
@@ -57,6 +58,7 @@ public final class Upkeep {
 				if (ticks % 40 == 0) candles(server, p, pr, now);
 				if (ticks % 400 == 0) maybeVisit(p, pr, now);
 				visit(server, p, pr, now);
+				if (pr.vesperOwed > 0 && ticks % 100 == 0) owedVesper(p, pr, now);
 				if (Store.cfg.particles && ticks % 60 == 0) motes(p);
 			} catch (Exception e) {
 				Veiled.LOG.error("The Veiled upkeep failed for {}", p.getName().getString(), e);
@@ -64,6 +66,7 @@ public final class Upkeep {
 				L.clear();
 			}
 		}
+		try { Vesper.tick(server, ticks); } catch (Exception e) { Veiled.LOG.error("Vesper's upkeep failed", e); }
 		if (ticks % (20 * 30) == 0) Store.saveAll();
 	}
 
@@ -165,7 +168,11 @@ public final class Upkeep {
 		if (k.power > 0) chips.add(L.f("Litany lines +%s%%", k.power));
 		if (k.typed) chips.add(L.f("Spoken by heart +%s%%", 5));
 		if (k.rain) chips.add(L.f("Vow under the rain +%s%%", 20));
+		// the candle's boon: its kind by the vow's difficulty, its strength by the candle's level (half off the Altar)
+		BoonGiver.Given boon = BoonGiver.boon(p, k.grade, level, altar ? 1.0 : 0.5, k.title);
+		if (boon.name != null) { chips.add(boon.name); chips.addAll(boon.chips); }
 		VowSource.Grant g = new VowSource.Grant();
+		g.cache = boon.cache;
 		g.headline = L.t("KINDLED VOW KEPT");
 		g.title = k.title;
 		g.grade = k.grade;
@@ -187,6 +194,9 @@ public final class Upkeep {
 		int level = cs != null ? cs.level : k.level;
 		boolean altar = onAltar(cs);
 		Kindle.Result r = Kindle.missed(level, altar, st.penalty());
+		// the candle's toll: by the vow's difficulty and the candle's level, double when the candle is lost
+		BoonGiver.Given toll = BoonGiver.toll(p, k.grade, level, altar ? 1.0 : 2.0);
+		String tollLine = toll.name == null ? "" : " " + toll.line() + ".";
 		if (r.debt > 0) {
 			VowSource.Grant g = new VowSource.Grant();
 			g.good = false;
@@ -194,11 +204,11 @@ public final class Upkeep {
 			g.title = k.title;
 			g.grade = k.grade;
 			g.debt = r.debt;
-			g.sub = altar ? L.f("It stays on the Altar, unlit, and falls to level %s.", Kindle.roman(r.level))
-				: L.t("It wasn't burning on a Vow Altar, so it crumbles to ash: double the candle's toll.");
+			g.sub = (altar ? L.f("It stays on the Altar, unlit, and falls to level %s.", Kindle.roman(r.level))
+				: L.t("It wasn't burning on a Vow Altar, so it crumbles to ash: double the candle's toll.")) + tollLine;
 			src.grant(p, g);
 		} else {
-			Server.note(p, altar ? L.f("The flame of \"%s\" goes out: the candle falls to level %s", k.title, Kindle.roman(r.level)) : L.f("The candle of \"%s\" crumbles to ash", k.title), 0xFFEF7A68, "minecraft:gunpowder");
+			Server.note(p, (altar ? L.f("The flame of \"%s\" goes out: the candle falls to level %s", k.title, Kindle.roman(r.level)) : L.f("The candle of \"%s\" crumbles to ash", k.title)) + tollLine, 0xFFEF7A68, "minecraft:gunpowder");
 		}
 		if (cs != null) { cs.level = Math.max(1, r.level); cs.lost = r.lost; cs.open = false; cs.changed = now; Store.worldDirty(); }
 		k.state = "missed";
@@ -226,7 +236,8 @@ public final class Upkeep {
 		g.title = k.title;
 		g.grade = k.grade;
 		g.debt = r.debt;
-		g.sub = L.f("Its candle (level %s) was broken off the Altar.", Kindle.roman(k.level));
+		BoonGiver.Given toll = BoonGiver.toll(p, k.grade, k.level, 1.0);
+		g.sub = L.f("Its candle (level %s) was broken off the Altar.", Kindle.roman(k.level)) + (toll.name == null ? "" : " " + toll.line() + ".");
 		src.grant(p, g);
 		k.granted = true;
 		k.settledAt = now;
@@ -367,6 +378,15 @@ public final class Upkeep {
 		}
 	}
 
+	/** Vesper was promised by a boon: she comes as soon as there's a spot near the player (tries for 30 minutes) */
+	static void owedVesper(ServerPlayer p, Model.PlayerRites pr, long now) {
+		if (now > pr.vesperOwedUntil) { pr.vesperOwed = 0; Store.dirty(p.getUUID()); return; }
+		if (Vesper.summon(p, pr.vesperOwed, pr.vesperOwedFor, true)) {
+			pr.vesperOwed = 0;
+			Store.dirty(p.getUUID());
+		}
+	}
+
 	// ------------------------------------------------------------------ the Pilgrim
 
 	static void maybeVisit(ServerPlayer p, Model.PlayerRites pr, long now) {
@@ -414,7 +434,7 @@ public final class Upkeep {
 		ServerLevel level = Compat.level(p);
 		Compat.sound(level, pg.getX(), pg.getY(), pg.getZ(), SoundEvents.BELL_BLOCK, 3f, 0.5f);
 		Compat.sound(level, p.getX(), p.getY(), p.getZ(), SoundEvents.BELL_RESONATE, 0.8f, 0.6f);
-		Server.note(p, "A bell tolls far away... someone hooded walks toward you.", 0xFFB48CFF, "minecraft:bell");
+		Server.note(p, Story.line("pilgrimArrives", "A bell tolls far away... someone hooded walks toward you."), 0xFFB48CFF, "minecraft:bell");
 		return true;
 	}
 
@@ -477,7 +497,7 @@ public final class Upkeep {
 		if (v == null) return;
 		if (v.gift != null && !pr.fragments.contains(v.gift)) {
 			pr.fragments.add(v.gift);
-			Server.note(p, L.f("He left you a line for your Litany: \"%s\"", Litany.text(v.gift)), 0xFFC58CFF, "vowkeeper_veiled:litany_scroll");
+			Server.note(p, String.format(Story.line("pilgrimGift", "He left you a line for your Litany: \"%s\""), Litany.text(v.gift)), 0xFFC58CFF, "vowkeeper_veiled:litany_scroll");
 		}
 		v.gone = true;
 		pr.visit = null;

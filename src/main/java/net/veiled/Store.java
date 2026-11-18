@@ -10,6 +10,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.veiled.core.Model;
 
 import java.nio.file.Files;
+
+import net.veiled.core.Boons;
+import net.veiled.core.Story;
+import net.veiled.core.VesperDeals;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
@@ -43,6 +47,49 @@ public final class Store {
 			Files.writeString(p, PRETTY.toJson(cfg));
 		} catch (Exception e) {
 			Veiled.LOG.error("Couldn't read {}; using defaults", p, e);
+		}
+		loadWords();
+	}
+
+	/**
+	 * The three files meant for editing: the story (every word of the rites), the candles (boons and tolls) and Vesper's
+	 * wares. Missing parts are filled in with the built-in ones and written back, so new settings appear after updates.
+	 * @return null if all three were read, or the first problem (shown to whoever typed /veiled reload)
+	 */
+	public static String loadWords() {
+		String problem = null;
+		Path dir = FabricLoader.getInstance().getConfigDir();
+		try {
+			Story s = read(dir.resolve("vowkeeper_veiled_story.json"), Story.class);
+			if (s == null) s = Story.defaults();
+			s.fill().complete(net.veiled.core.Rites.allRiteTexts());
+			Story.use(s);
+			Files.writeString(dir.resolve("vowkeeper_veiled_story.json"), PRETTY.toJson(s));
+		} catch (Exception e) { problem = "vowkeeper_veiled_story.json: " + e.getMessage(); Veiled.LOG.error("Couldn't read the story file", e); }
+		try {
+			Boons.Table t = read(dir.resolve("vowkeeper_veiled_candles.json"), Boons.Table.class);
+			if (t == null) t = Boons.defaults();
+			Boons.use(t);
+			Files.writeString(dir.resolve("vowkeeper_veiled_candles.json"), PRETTY.toJson(Boons.get()));
+		} catch (Exception e) { if (problem == null) problem = "vowkeeper_veiled_candles.json: " + e.getMessage(); Veiled.LOG.error("Couldn't read the candles file", e); }
+		try {
+			VesperDeals.Table v = read(dir.resolve("vowkeeper_veiled_vesper.json"), VesperDeals.Table.class);
+			if (v == null) v = VesperDeals.defaults();
+			VesperDeals.use(v);
+			Files.writeString(dir.resolve("vowkeeper_veiled_vesper.json"), PRETTY.toJson(VesperDeals.get()));
+		} catch (Exception e) { if (problem == null) problem = "vowkeeper_veiled_vesper.json: " + e.getMessage(); Veiled.LOG.error("Couldn't read Vesper's file", e); }
+		return problem;
+	}
+
+	/** reads a JSON file; a file with a mistake is kept as it is (next to a .broken copy) and the built-in words are used */
+	private static <T> T read(Path f, Class<T> type) throws java.io.IOException {
+		if (!Files.exists(f)) return null;
+		String text = Files.readString(f);
+		try {
+			return GSON.fromJson(text, type);
+		} catch (com.google.gson.JsonParseException e) {
+			Files.writeString(f.resolveSibling(f.getFileName() + ".broken"), text);
+			throw new java.io.IOException("a mistake in the file (" + e.getMessage() + "); your version is saved as " + f.getFileName() + ".broken", e);
 		}
 	}
 

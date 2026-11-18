@@ -9,6 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.veiled.core.L;
 
@@ -70,7 +71,23 @@ public class Veiled implements ModInitializer {
 				L.use(Compat.lang(p));
 				try { Server.addDevotion(p, near.get(0).getUUID().toString(), IntegerArgumentType.getInteger(c, "amount")); } finally { L.clear(); }
 				return 1;
-			})))));
+			})))
+			// re-reads the story, candles and Vesper files (after editing them)
+			.then(Commands.literal("reload").executes(c -> {
+				ServerPlayer p = c.getSource().getPlayerOrException();
+				if (!testAllowed(p)) return 0;
+				String problem = Store.loadWords();
+				Compat.message(p, problem == null ? "The Veiled re-read its story, candles and Vesper files." : "Couldn't read " + problem, problem == null ? 0x8FD27A : 0xEF7A68);
+				return problem == null ? 1 : 0;
+			}))
+			// Vesper comes now, as if for a candle of this level
+			.then(Commands.literal("vesper").executes(c -> vesperCmd(c.getSource().getPlayerOrException(), 3))
+				.then(Commands.argument("level", IntegerArgumentType.integer(1, 5)).executes(c -> vesperCmd(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "level")))))
+			// tries a boon or toll: /veiled boon <1-5 difficulty> <1-5 level> [altar|elsewhere|missed|lost]
+			.then(Commands.literal("boon").then(Commands.argument("difficulty", IntegerArgumentType.integer(1, 5)).then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
+				.executes(c -> boonCmd(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "difficulty"), IntegerArgumentType.getInteger(c, "level"), "altar"))
+				.then(Commands.argument("how", StringArgumentType.word()).suggests((c, b) -> { for (String h : new String[]{"altar", "elsewhere", "missed", "lost"}) b.suggest(h); return b.buildFuture(); })
+					.executes(c -> boonCmd(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "difficulty"), IntegerArgumentType.getInteger(c, "level"), StringArgumentType.getString(c, "how")))))))));
 
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> Store.server = s);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Server.SESSIONS.clear(); Store.stop(); });
@@ -79,6 +96,23 @@ public class Veiled implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> Upkeep.onLeave(handler.getPlayer()));
 
 		LOG.info("The Veiled loaded ({} vow source{})", Sources.ALL.size(), Sources.ALL.size() == 1 ? "" : "s");
+	}
+
+	static int vesperCmd(ServerPlayer p, int level) {
+		if (!testAllowed(p)) return 0;
+		L.use(Compat.lang(p));
+		try {
+			boolean ok = Vesper.summon(p, level, "test", true);
+			if (!ok) Compat.message(p, "No open spot near you for Vesper.", 0xEF7A68);
+			return ok ? 1 : 0;
+		} finally { L.clear(); }
+	}
+
+	static int boonCmd(ServerPlayer p, int grade, int level, String how) {
+		if (!testAllowed(p)) return 0;
+		L.use(Compat.lang(p));
+		try { BoonGiver.test(p, grade, level, how); } finally { L.clear(); }
+		return 1;
 	}
 
 	static boolean testAllowed(ServerPlayer p) {

@@ -83,6 +83,8 @@ public class RiteScreen extends Screen {
 	public static void receive(String json) {
 		Model.View v = GSON.fromJson(json, Model.View.class);
 		if (v == null) return;
+		if (v.story != null) net.veiled.core.Story.use(v.story);
+		if (v.boons != null) net.veiled.core.Boons.use(v.boons);
 		RiteScreen r = OPEN;
 		if (r != null && r.view.entity == v.entity) {
 			r.view = v;
@@ -920,12 +922,12 @@ public class RiteScreen extends Screen {
 			String rank = bonus > 0 ? L.f("%s line: +%s %% on a kept, kindled vow", Litany.tierName(tier), bonus) : L.f("%s line: no extra bonus", Litany.tierName(tier));
 			int cx = x + col * (cw + 6), cy = y + row * 11;
 			boolean hov = ui.region(cx, cy, cw, 11, owned ? () -> { send("litany", en.getKey(), 0); Sfx.play("page", 0.5f, 1.1f); } : null, null,
-				owned ? en.getValue() : "Not known yet", rank,
+				owned ? Litany.text(en.getKey()) : "Not known yet", rank,
 				owned ? (sel ? "In use" : "Click to use it") : "Lines come in this order, one by one: 2 with each Votary rank, 1 with each visit of the Pilgrim.");
 			if (sel) g.rect(cx, cy, cw, 11, 0xFF3A2840); else if (hov && owned) g.rect(cx, cy, cw, 11, 0xFF2A2030);
 			String tag = bonus > 0 ? "+" + bonus + "%" : "";
 			int tw = tag.isEmpty() ? 0 : g.width(tag) + 4;
-			g.text(g.fit(owned ? en.getValue() : ". . .  " + Litany.tierName(tier), cw - 6 - tw), cx + 3, cy + 2, sel ? accent() : owned ? tcol : FAINT, false);
+			g.text(g.fit(owned ? Litany.text(en.getKey()) : ". . .  " + Litany.tierName(tier), cw - 6 - tw), cx + 3, cy + 2, sel ? accent() : owned ? tcol : FAINT, false);
 			if (!tag.isEmpty()) g.textRight(tag, cx + cw - 2, cy + 2, owned ? tcol : FAINT, false);
 			if (++row >= 12) { row = 0; col++; }
 		}
@@ -934,7 +936,7 @@ public class RiteScreen extends Screen {
 		g.text("YOUR MANTRA", x, y, DIM, false);
 		g.textRight(L.f("Your lines add +%s %% to every kindled vow", power), x + w, y, power > 0 ? GOLD : DIM, false);
 		y += 11;
-		List<String> lines = g.wrap(Litany.mantra(view.opening, view.closing, L.t("your vow"), 3, L.t("before tomorrow's dusk")), w);
+		List<String> lines = g.wrap(Litany.mantra(view.opening, view.closing, L.t("your vow"), 3, net.veiled.core.Story.get().lang().when.getOrDefault("tomorrow", "")), w);
 		for (int i = 0; i < lines.size() && y + 9 <= py + ph - 4; i++) { g.text(lines.get(i), x, y, accent(), false); y += 9; }
 	}
 

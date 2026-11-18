@@ -453,6 +453,51 @@ public final class LangDe {
 		p("Waiting", "Wartet");
 		p("Nothing more", "Nichts weiter");
 		p("Wrong letter: press Backspace", "Falscher Buchstabe: drück die Rücktaste");
+		// 0.3.0: boons, tolls, Vesper
+		p("Violet light gathers nearby... Vesper, the Veiled Trader, has come for your great work.", "Violettes Licht sammelt sich in der Nähe... Vesper, die Verhüllte Händlerin, ist für dein großes Werk gekommen.");
+		p("\"Seven flames for seven wonders. Choose before they gutter.\"", "\"Sieben Flammen für sieben Wunder. Wähle, bevor sie verlöschen.\"");
+		p("Vesper breathes out her crown of candles and is gone.", "Vesper haucht ihre Kerzenkrone aus und ist fort.");
+		p("\"I did not come for you, little flame.\"", "\"Ich bin nicht deinetwegen gekommen, kleine Flamme.\"");
+		p("Vesper turns her veil away from you for %s days.", "Vesper wendet ihren Schleier für %s Tage von dir ab.");
+		p("Vesper still shuns you", "Vesper meidet dich noch");
+		p("Vesper came already today", "Vesper war heute schon da");
+		p("Vesper is coming", "Vesper kommt");
+		p("Vesper may come", "Vesper kommt vielleicht");
+		p("Vesper stays away %s days", "Vesper bleibt %s Tage fern");
+		p("The Veiled re-read its story, candles and Vesper files.", "The Veiled hat Geschichte, Kerzen und Vespers Datei neu gelesen.");
+		p("No open spot near you for Vesper.", "Kein freier Platz für Vesper in deiner Nähe.");
+		p("A TEST BOON", "EIN TEST-SEGEN");
+		p("Boon on the Altar: %s", "Segen auf dem Altar: %s");
+		p("Toll on the Altar: %s (double if the candle wasn't there)", "Zoll auf dem Altar: %s (doppelt, wenn die Kerze nicht dort stand)");
+		p("an enchanted book", "ein verzaubertes Buch");
+		p("Book: %s", "Buch: %s");
+		p("%s Cache", "%s Truhe");
+		p("Common", "Gewöhnliche");
+		p("Uncommon", "Ungewöhnliche");
+		p("Rare", "Seltene");
+		p("Legendary", "Legendäre");
+		p("Regeneration", "Regeneration");
+		p("Luck", "Glück");
+		p("Unluck", "Pech");
+		p("Haste", "Eile");
+		p("Fire Resistance", "Feuerresistenz");
+		p("Strength", "Stärke");
+		p("Speed", "Schnelligkeit");
+		p("Hero of the Village", "Held des Dorfes");
+		p("Absorption", "Absorption");
+		p("Hunger", "Hunger");
+		p("Mining Fatigue", "Abbaulähmung");
+		p("Slowness", "Langsamkeit");
+		p("Weakness", "Schwäche");
+		p("Darkness", "Dunkelheit");
+		p("Night Vision", "Nachtsicht");
+		p("Water Breathing", "Unterwasseratmung");
+		p("Resistance", "Resistenz");
+		p("Jump Boost", "Sprungkraft");
+		p("Slow Falling", "Sanfter Fall");
+		p("Gold Nugget", "Goldklumpen");
+		p("Golden Carrot", "Goldene Karotte");
+		p("Emerald", "Smaragd");
 	}
 
 	/** the Litany lines in German, in the same order (and tiers) as the English ones */

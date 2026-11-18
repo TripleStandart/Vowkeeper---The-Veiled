@@ -11,5 +11,6 @@
   "item.vowkeeper_veiled.vow_candle.leveled": "Vow Candle %s",
   "item.vowkeeper_veiled.vow_candle.kindled": "Kindled Vow Candle %s",
   "block.vowkeeper_veiled.vow_candle": "Vow Candle",
-  "config.jade.plugin_vowkeeper_veiled.vow_candle": "Vow Candles"
+  "config.jade.plugin_vowkeeper_veiled.vow_candle": "Vow Candles",
+  "entity.vowkeeper_veiled.vesper": "Vesper, the Veiled Trader"
 }

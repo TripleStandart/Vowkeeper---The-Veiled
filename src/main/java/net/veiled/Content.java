@@ -66,6 +66,7 @@ public final class Content {
 	public static VowCandleBlock VOW_CANDLE_BLOCK;
 	public static net.minecraft.world.level.block.entity.BlockEntityType<VowCandleBlockEntity> CANDLE_BE;
 	public static EntityType<Pilgrim> PILGRIM;
+	public static EntityType<Vesper> VESPER;
 
 	public static final ResourceKey<VillagerProfession> VOTARY_KEY = ResourceKey.create(Registries.VILLAGER_PROFESSION, Compat.id("votary"));
 	/** one workstation type per altar block (the stand-alone mod may bring its own altar): altar_1 .. altar_4 */
@@ -96,6 +97,11 @@ public final class Content {
 		PILGRIM = Registry.register(BuiltInRegistries.ENTITY_TYPE, pk,
 			EntityType.Builder.<Pilgrim>of(Pilgrim::new, MobCategory.CREATURE).sized(0.6f, 1.95f).clientTrackingRange(10).build(pk));
 		FabricDefaultAttributeRegistry.register(PILGRIM, Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.45).add(Attributes.FOLLOW_RANGE, 32));
+
+		ResourceKey<EntityType<?>> vk = ResourceKey.create(Registries.ENTITY_TYPE, Compat.id("vesper"));
+		VESPER = Registry.register(BuiltInRegistries.ENTITY_TYPE, vk,
+			EntityType.Builder.<Vesper>of(Vesper::new, MobCategory.CREATURE).sized(0.6f, 2.05f).clientTrackingRange(10).build(vk));
+		FabricDefaultAttributeRegistry.register(VESPER, Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.4).add(Attributes.FOLLOW_RANGE, 32));
 
 		for (int i = 1; i <= MAX_ALTARS; i++) POI_KEYS.add(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Compat.id("altar_" + i)));
 		Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, VOTARY_KEY, Compat.makeProfession(
