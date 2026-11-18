@@ -37,7 +37,7 @@ public final class Rites {
 	public static final int PILGRIM_BINDS = 3;
 
 	// Devotion each rite gives the Votary it was done with
-	public static final int DEV_BIND = 1, DEV_CLOSE = 1, DEV_KEPT = 3, DEV_KEPT_HARD = 2, DEV_KEPT_EPIC = 4, DEV_VIGIL = 5;
+	public static final int DEV_BIND = 1, DEV_KEPT = 3, DEV_KEPT_HARD = 2, DEV_KEPT_EPIC = 4, DEV_VIGIL = 5;
 
 	public static int devotionForKept(int grade) { return DEV_KEPT + (grade == 4 ? DEV_KEPT_HARD : grade >= 5 ? DEV_KEPT_EPIC : 0); }
 
@@ -45,7 +45,7 @@ public final class Rites {
 
 	public static final String VOTIVE = "votive", WEIGHTED = "weighted", VIGIL = "vigil", HASTE = "haste",
 		ABSOLUTION = "absolution", ECHO = "echo", TWIN = "twin", OMEN = "omen";
-	public static final String BIND = "bind", MAKE = "make";
+	public static final String KINDLE = "kindle", MAKE = "make";
 	// the Pilgrim's own rites
 	public static final String BURDEN = "burden", WAXASH = "waxash", FRAGMENT = "fragment", GIFT = "gift", RAINVOW = "rainvow";
 
@@ -59,7 +59,7 @@ public final class Rites {
 	}
 
 	public static final List<Def> VOTARY_RITES = List.of(
-		new Def(BIND, "Binding", 1, "vow", "Speak your mantra over a vow. Kept: +10 % reward, up to +20 % with stronger Litany lines, +5 % more if typed. A candle burns on the Altar."),
+		new Def(KINDLE, "Kindling", 1, "vow", "Hold a Vow Candle and speak your mantra: the vow is kindled into the candle. Burning on a Vow Altar when the vow is kept: full effect and the candle grows a level. Kept elsewhere: half. Missed: extra Debt, and a candle that wasn't on the Altar is lost."),
 		new Def(VOTIVE, "Votive Offering", 1, "vow", "Offer valuables on a vow. Kept: they come back, plus 15 / 30 / 50 % Favor for a common / fine / precious offering. Broken: they go to the Collector's vault."),
 		new Def(WEIGHTED, "Weighted Oath", 2, "vow", "Raise the stakes. Kept: reward x1.5. Broken: penalty x1.25. Costs a Vow Candle."),
 		new Def(VIGIL, "Vigil", 2, "habit", "Offer valuables on a habit for 7 days. Goal met: +25 % of its Favor for every kept day, your items back and an Uncommon Cache. Under half: items to the vault."),
@@ -258,12 +258,16 @@ public final class Rites {
 	}
 
 	/** May the player bind this vow? null = yes. */
-	public static String checkBind(Model.Vow v, Model.PlayerRites pr, int left) {
+	/** May the player kindle this vow into the candle they hold? null = yes. */
+	public static String checkKindle(Model.Vow v, Model.PlayerRites pr, int left, int heldLevel, boolean heldKindled) {
+		if (heldLevel <= 0) return "Hold a Vow Candle in your hand to kindle a vow.";
+		if (heldKindled) return "This candle already carries a vow.";
 		if (v == null) return "Pick a vow first.";
-		if (v.habit) return "Habits are kept with a Vigil, not a binding.";
-		if (pr.binds.containsKey(v.source + "|" + v.id) && "open".equals(pr.binds.get(v.source + "|" + v.id).state)) return "It is already bound.";
+		if (v.habit) return "Habits are kept with a Vigil, not a candle.";
+		Model.Kindled k = pr.kindled.get(v.source + "|" + v.id);
+		if (k != null && "open".equals(k.state)) return "A candle already carries this vow.";
 		if (v.grade <= 0) return "Say how hard it is first.";
-		if (left <= 0) return "No more bindings today with this figure.";
+		if (left <= 0) return "No more kindling today with this figure.";
 		return null;
 	}
 
@@ -310,14 +314,9 @@ public final class Rites {
 	 * @param b the binding (or null)  @param p the pledge (or null)
 	 * @param base the reward the source paid  @param keptAt when it was done
 	 */
-	public static Outcome kept(Model.Bind b, Model.Pledge p, int base, long keptAt) {
+	public static Outcome kept(Model.Pledge p, int base, long keptAt) {
 		Outcome o = new Outcome();
 		base = Math.max(1, base);
-		if (b != null) {
-			o.chips.add(new Chip("Bound by mantra", 10 + Math.max(0, Math.min(10, b.power))));
-			if (b.typed) o.chips.add(new Chip("Spoken by heart", 5));
-			if (b.rain) o.chips.add(new Chip("Vow under the rain", 20));
-		}
 		if (p != null) {
 			boolean set = keptAt - p.at >= SET_TIME;
 			switch (p.kind) {
@@ -343,7 +342,7 @@ public final class Rites {
 	}
 
 	/** A vow was missed. Typed and bound bonuses simply don't happen; only pledges can cost more. */
-	public static Outcome missed(Model.Bind b, Model.Pledge p, int penalty) {
+	public static Outcome missed(Model.Pledge p, int penalty) {
 		Outcome o = new Outcome();
 		if (p == null) return o;
 		switch (p.kind) {
@@ -376,15 +375,32 @@ public final class Rites {
 
 	/** what the rite screen shows under "If kept" / "If broken" (before anything is done) */
 	public static List<String> preview(String kind, Model.Vow v, String offerItem, int offerCount, boolean typed, boolean alreadyBound) {
-		return preview(kind, v, offerItem, offerCount, typed, alreadyBound, 0);
+		return preview(kind, v, offerItem, offerCount, typed, alreadyBound, 0, 1);
+	}
+
+	/** what kindling this vow into a candle of this level does, as "+ ..." and "- ..." lines */
+	public static List<String> kindlePreview(Model.Vow v, int level, int power, boolean typed, boolean rain) {
+		List<String> out = new ArrayList<>();
+		if (v == null) return out;
+		int reward = Math.max(1, v.reward);
+		Kindle.Result on = Kindle.kept(level, true, power, typed, rain, reward);
+		Kindle.Result off = Kindle.kept(level, false, power, typed, rain, reward);
+		out.add("+ " + L.f("Kept, burning on the Altar: +%s %% (about +%s Favor), the candle rises to %s", on.pct, on.favor, Kindle.roman(on.level)));
+		out.add("+ " + L.f("Kept elsewhere: +%s %% (about +%s Favor)", off.pct, off.favor));
+		if (v.deadline != null && v.penalty > 0) {
+			Kindle.Result mOn = Kindle.missed(level, true, v.penalty), mOff = Kindle.missed(level, false, v.penalty);
+			out.add("- " + L.f("Missed on the Altar: +%s Debt, the candle falls to %s", mOn.debt, Kindle.roman(mOn.level)));
+			out.add("- " + L.f("Missed elsewhere: +%s Debt, and the candle is lost", mOff.debt));
+		}
+		out.add("- " + L.f("Broken off the Altar: +%s Debt, and the candle is lost", Kindle.breakDebt(level)));
+		return out;
 	}
 
 	/** @param power what the chosen Litany lines add to the binding bonus */
-	public static List<String> preview(String kind, Model.Vow v, String offerItem, int offerCount, boolean typed, boolean alreadyBound, int power) {
+	public static List<String> preview(String kind, Model.Vow v, String offerItem, int offerCount, boolean typed, boolean alreadyBound, int power, int level) {
 		List<String> kept = new ArrayList<>(), broken = new ArrayList<>();
 		int base = v == null ? 0 : Math.max(1, v.reward);
 		int pct = 0;
-		if (!alreadyBound || kind.equals(BIND)) { pct += 10 + power; if (typed) pct += 5; }
 		String items = offerItem == null ? L.t("your offering") : offerCount + " " + itemLabel(offerItem, offerCount);
 		switch (kind) {
 			case VOTIVE -> { pct += votivePct(offerClass(offerItem)); kept.add(L.f("%s back", items)); broken.add(L.f("%s go to the Collector's vault (72 h, ransom)", items)); }

@@ -74,16 +74,48 @@ public final class RitesChecks {
 		eq("votive pct fine", 30, Rites.votivePct("fine"));
 		eq("echo costs", "1 Echo Shard or 3 Veiled Wax", Rites.costText(Rites.ECHO));
 
-		// kept: binding, typed bonus only on a kept vow
-		Model.Bind b = new Model.Bind();
-		Rites.Outcome o = Rites.kept(b, null, 68, NOW);
-		eq("bound +10 % of 68", 7, o.favor);
-		b.typed = true;
-		o = Rites.kept(b, null, 68, NOW);
-		eq("bound + typed = 7 + 3", 10, o.favor);
-		eq("two chips", 2, o.chips.size());
-		Rites.Outcome m = Rites.missed(b, null, 41);
-		eq("typed bonus never on a miss", 0, m.extraDebt + m.favor);
+		// kindled candles
+		eq("power I", 15, Kindle.power(1));
+		eq("power V", 35, Kindle.power(5));
+		eq("power capped", 35, Kindle.power(9));
+		eq("roman IV", "IV", Kindle.roman(4));
+		Kindle.Result kr = Kindle.kept(2, true, 0, false, false, 100);
+		eq("kept on altar II: +20 %", 20, kr.favor);
+		eq("kept on altar: level up", 3, kr.level);
+		kr = Kindle.kept(2, false, 0, false, false, 100);
+		eq("kept elsewhere II: half the candle (+10 %)", 10, kr.favor);
+		eq("kept elsewhere: level unchanged", 2, kr.level);
+		kr = Kindle.kept(5, true, 0, false, false, 100);
+		eq("level V stays V", 5, kr.level);
+		kr = Kindle.kept(1, false, 6, true, false, 100);
+		eq("kept elsewhere I + lines 6 + typed 5", 18, kr.favor);
+		eq("rain +20", 35, Kindle.kept(1, true, 0, false, true, 100).pct);
+		kr = Kindle.missed(3, true, 40);
+		eq("missed on altar III: +12 % of 40, rounded up", 5, kr.debt);
+		eq("missed on altar: level down", 2, kr.level);
+		check("missed on altar: candle stays", !kr.lost);
+		eq("missed on altar I stays I", 1, Kindle.missed(1, true, 40).level);
+		kr = Kindle.missed(3, false, 40);
+		eq("missed elsewhere: double (+25 % of 40)", 10, kr.debt);
+		check("missed elsewhere: candle lost", kr.lost);
+		eq("broken IV: 60 Debt", 60, Kindle.broken(4).debt);
+		check("broken: candle lost", Kindle.broken(4).lost);
+		check("rewards bigger than losses (altar)", Kindle.kept(3, true, 0, false, false, 60).favor > Kindle.missed(3, true, 36).debt);
+		Model.PlayerRites prk = new Model.PlayerRites();
+		Model.Vow kv = vow("k", 3, 1.5, 15, 9, NOW + Days.DAY);
+		eq("kindle ok", null, Rites.checkKindle(kv, prk, 2, 1, false));
+		check("kindle needs a candle", Rites.checkKindle(kv, prk, 2, 0, false) != null);
+		check("kindle needs a blank candle", Rites.checkKindle(kv, prk, 2, 2, true) != null);
+		check("kindle none left", Rites.checkKindle(kv, prk, 0, 1, false) != null);
+		Model.Kindled ok = new Model.Kindled(); ok.state = "open"; prk.kindled.put("test|k", ok);
+		check("already kindled", Rites.checkKindle(kv, prk, 2, 1, false) != null);
+		List<String> kp = Rites.kindlePreview(vow("p", 4, 3.0, 68, 41, NOW + 2 * Days.DAY), 2, 8, false, false);
+		eq("kindle preview: altar", "+ Kept, burning on the Altar: +28 % (about +19 Favor), the candle rises to III", kp.get(0));
+		eq("kindle preview: elsewhere", "+ Kept elsewhere: +18 % (about +12 Favor)", kp.get(1));
+		eq("kindle preview: missed elsewhere", "- Missed elsewhere: +9 Debt, and the candle is lost", kp.get(3));
+		eq("kindle preview: broken", "- Broken off the Altar: +30 Debt, and the candle is lost", kp.get(4));
+		Rites.Outcome o;
+		Rites.Outcome m;
 
 		// stronger Litany lines bind harder
 		eq("tier o1", 0, Litany.tier("o1"));
@@ -93,12 +125,9 @@ public final class RitesChecks {
 		eq("tier o24", 4, Litany.tier("o24"));
 		eq("power of starters", 0, Litany.power("o1", "c4"));
 		eq("power of the two last lines", 10, Litany.power("o24", "c22"));
-		Model.Bind strong = new Model.Bind();
-		strong.power = Litany.power("o24", "c24");
-		eq("dread lines: +20 % of 68", 14, Rites.kept(strong, null, 68, NOW).favor);
-		strong.power = Litany.power("o12", "c6");
-		eq("sworn + spoken: +13 % of 100", 13, Rites.kept(strong, null, 100, NOW).favor);
-		eq("no bonus from lines on a miss", 0, Rites.missed(strong, null, 41).extraDebt);
+		eq("dread lines on the altar, level I: +25 % of 68", 17, Kindle.kept(1, true, Litany.power("o24", "c24"), false, false, 68).favor);
+		eq("sworn + spoken, elsewhere I: +7 + 3 = 10 % of 100", 10, Kindle.kept(1, false, Litany.power("o12", "c6"), false, false, 100).favor);
+		eq("no bonus from lines on a miss", 3, Kindle.missed(1, true, 41).debt);
 		String prevLen = "";
 		boolean longer = true;
 		for (int t = 0; t < 5; t++) {
@@ -110,45 +139,44 @@ public final class RitesChecks {
 			prevLen = avg;
 		}
 		check("each tier's lines are longer than the last", longer);
-		eq("preview with power", "+ +18 % reward: about +12 Favor", Rites.preview(Rites.BIND, vow("p", 4, 3.0, 68, 41, null), null, 0, false, false, 8).get(0));
 
 		// votive
-		o = Rites.kept(null, pledge(Rites.VOTIVE, NOW - Days.HOUR, 4, "fine"), 68, NOW);
+		o = Rites.kept(pledge(Rites.VOTIVE, NOW - Days.HOUR, 4, "fine"), 68, NOW);
 		eq("votive fine +30 %", 20, o.favor);
 		eq("votive items back x1", 1, o.itemsBack);
-		m = Rites.missed(null, pledge(Rites.VOTIVE, NOW, 4, "fine"), 41);
+		m = Rites.missed(pledge(Rites.VOTIVE, NOW, 4, "fine"), 41);
 		check("votive broken -> vault", m.itemsToVault);
 
 		// weighted: reward x1.5, penalty x1.25
-		o = Rites.kept(null, pledge(Rites.WEIGHTED, NOW, 3, null), 30, NOW);
+		o = Rites.kept(pledge(Rites.WEIGHTED, NOW, 3, null), 30, NOW);
 		eq("weighted +50 %", 15, o.favor);
-		m = Rites.missed(null, pledge(Rites.WEIGHTED, NOW, 3, null), 41);
+		m = Rites.missed(pledge(Rites.WEIGHTED, NOW, 3, null), 41);
 		eq("weighted miss +25 % Debt (rounded up)", 11, m.extraDebt);
-		check("rewards bigger than losses (weighted)", o.favor > Rites.missed(null, pledge(Rites.WEIGHTED, NOW, 3, null), 18).extraDebt);
+		check("rewards bigger than losses (weighted)", o.favor > Rites.missed(pledge(Rites.WEIGHTED, NOW, 3, null), 18).extraDebt);
 
 		// haste
 		Model.Pledge h = pledge(Rites.HASTE, NOW, 3, null);
 		h.emberUntil = NOW + 3 * Days.HOUR;
-		o = Rites.kept(null, h, 30, NOW + 2 * Days.HOUR);
+		o = Rites.kept(h, 30, NOW + 2 * Days.HOUR);
 		eq("haste in time +40 %", 12, o.favor);
 		eq("haste in time: a Common Cache", "common", o.cache);
-		o = Rites.kept(null, h, 30, NOW + 5 * Days.HOUR);
+		o = Rites.kept(h, 30, NOW + 5 * Days.HOUR);
 		eq("haste too late: nothing", 0, o.favor);
-		m = Rites.missed(null, h, 20);
+		m = Rites.missed(h, 20);
 		eq("haste miss costs nothing extra", 0, m.extraDebt);
 
 		// echo and twin: the wax must set (4 h)
-		o = Rites.kept(null, pledge(Rites.ECHO, NOW - 5 * Days.HOUR, 3, null), 40, NOW);
+		o = Rites.kept(pledge(Rites.ECHO, NOW - 5 * Days.HOUR, 3, null), 40, NOW);
 		eq("echo +100 %", 40, o.favor);
 		eq("echo medium -> uncommon cache", "uncommon", o.cache);
-		o = Rites.kept(null, pledge(Rites.ECHO, NOW - 5 * Days.HOUR, 5, null), 40, NOW);
+		o = Rites.kept(pledge(Rites.ECHO, NOW - 5 * Days.HOUR, 5, null), 40, NOW);
 		eq("echo epic -> rare cache", "rare", o.cache);
-		o = Rites.kept(null, pledge(Rites.ECHO, NOW - 2 * Days.HOUR, 3, null), 40, NOW);
+		o = Rites.kept(pledge(Rites.ECHO, NOW - 2 * Days.HOUR, 3, null), 40, NOW);
 		eq("echo too soon: no bonus", 0, o.favor);
 		check("echo too soon: seal back", o.refundPaid);
-		o = Rites.kept(null, pledge(Rites.TWIN, NOW - 5 * Days.HOUR, 3, null), 40, NOW);
+		o = Rites.kept(pledge(Rites.TWIN, NOW - 5 * Days.HOUR, 3, null), 40, NOW);
 		eq("twin doubled", 2, o.itemsBack);
-		o = Rites.kept(null, pledge(Rites.TWIN, NOW - Days.HOUR, 3, null), 40, NOW);
+		o = Rites.kept(pledge(Rites.TWIN, NOW - Days.HOUR, 3, null), 40, NOW);
 		eq("twin too soon: x1", 1, o.itemsBack);
 		check("twin too soon: wax back", o.refundPaid);
 
@@ -198,12 +226,7 @@ public final class RitesChecks {
 		check("habits only vigil", Rites.check(Rites.VOTIVE, habit, 5, NOW, true, pr, today, week) != null);
 
 		// binding limits
-		eq("bind ok", null, Rites.checkBind(v, new Model.PlayerRites(), 2));
-		check("bind none left", Rites.checkBind(v, new Model.PlayerRites(), 0) != null);
-		check("habits can't be bound", Rites.checkBind(habit, new Model.PlayerRites(), 2) != null);
-		Model.PlayerRites prb = new Model.PlayerRites();
-		Model.Bind ob = new Model.Bind(); ob.state = "open"; prb.binds.put("test|a", ob);
-		check("already bound", Rites.checkBind(v, prb, 2) != null);
+		check("habits can't be kindled", Rites.checkKindle(habit, new Model.PlayerRites(), 2, 1, false) != null);
 
 		// ember dates (rollover 4:00)
 		long ember0 = Rites.emberUntil(0, NOW, Z, 4, null);
@@ -257,7 +280,7 @@ public final class RitesChecks {
 
 		// preview text
 		List<String> pv = Rites.preview(Rites.VOTIVE, v, "minecraft:emerald", 2, false, false);
-		eq("preview votive first line", "+ +40 % reward: about +27 Favor", pv.get(0));
+		eq("preview votive first line", "+ +30 % reward: about +20 Favor", pv.get(0));
 		check("preview votive broken line", pv.get(pv.size() - 1).startsWith("- 2 Emeralds go to the Collector's vault"));
 
 		// German
@@ -269,7 +292,7 @@ public final class RitesChecks {
 			eq("de title", "Orakel", Rites.title(5));
 			eq("de costs", "1 Echoscherbe oder 3 Schleierwachs", Rites.costText(Rites.ECHO));
 			eq("de reason", "Der Geweihte muss zuerst Orakel sein.", Rites.check(Rites.TWIN, v, 4, NOW, true, new Model.PlayerRites(), today, week));
-			eq("de chip", "Durch Mantra gebunden", Rites.kept(new Model.Bind(), null, 50, NOW).chips.get(0).label());
+			eq("de chip", "Schwerer Schwur", Rites.kept(pledge(Rites.WEIGHTED, NOW, 3, null), 50, NOW).chips.get(0).label());
 			eq("de habit period", "3-mal diese Woche, wie es mein Brauch ist", Litany.deadlinePhrase(null, NOW, Z, 4, true, "3 times a week"));
 			eq("de line 24", 24, LangDe.OPENINGS.length + 0 * LangDe.CLOSINGS.length);
 			check("de typing works with umlauts", Litany.typedComplete("bei glut und bei tinte binde ich mich bericht schreiben eine schwere last vor der dritten dämmerung was ich verspreche halte ich",

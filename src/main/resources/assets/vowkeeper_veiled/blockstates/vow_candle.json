@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "candles=1,on_altar=false": {
+   "model": "vowkeeper_veiled:block/vow_candle_1"
+  },
+  "candles=2,on_altar=false": {
+   "model": "vowkeeper_veiled:block/vow_candle_2"
+  },
+  "candles=3,on_altar=false": {
+   "model": "vowkeeper_veiled:block/vow_candle_3"
+  },
+  "candles=4,on_altar=false": {
+   "model": "vowkeeper_veiled:block/vow_candle_4"
+  },
+  "candles=1,on_altar=true": {
+   "model": "vowkeeper_veiled:block/vow_candle_altar"
+  },
+  "candles=2,on_altar=true": {
+   "model": "vowkeeper_veiled:block/vow_candle_altar"
+  },
+  "candles=3,on_altar=true": {
+   "model": "vowkeeper_veiled:block/vow_candle_altar"
+  },
+  "candles=4,on_altar=true": {
+   "model": "vowkeeper_veiled:block/vow_candle_altar"
+  }
+ }
+}

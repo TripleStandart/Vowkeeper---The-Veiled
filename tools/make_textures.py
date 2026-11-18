@@ -188,27 +188,67 @@ def icon(rows, pal):
                 im.putpixel((x, y), pal[ch])
     return im
 
-candle = [
+# the Vow Candle icon in two layers: the wax (layer0, pale grey, tinted by the vow's colour) and
+# the wick, flame and gold band (layer1, never tinted)
+candle_wax = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "......wWw.......",
+    "......wWw.......",
+    "......wWs.......",
+    "................",
+    "......wWs.......",
+    "......wWs.......",
+    "......wWs.......",
+    "......wWs.......",
+    "................",
+    "................",
+    "................",
+]
+icon(candle_wax, {"w": (222, 222, 222, 255), "W": (255, 255, 255, 255), "s": (178, 178, 178, 255)}
+     ).save(os.path.join(base, "textures/item/vow_candle.png"))
+candle_top = [
     "................",
     ".......Y........",
     "......YOY.......",
     "......YOY.......",
     ".......k........",
-    "......wWw.......",
-    "......wWw.......",
-    "......wWs.......",
+    "................",
+    "................",
+    "................",
     "......GGG.......",
-    "......wWs.......",
-    "......wWs.......",
-    "......wWs.......",
-    ".....dwWsd......",
+    "................",
+    "................",
+    "................",
+    ".....d...d......",
     "....dGGGGGd.....",
     "....dddddddd....",
     "................",
 ]
-icon(candle, {"Y": (255, 222, 120, 255), "O": (255, 150, 60, 255), "k": (40, 30, 24, 255), "w": (236, 226, 200, 255),
-              "W": (250, 244, 228, 255), "s": (200, 188, 160, 255), "G": (230, 186, 92, 255), "d": (60, 44, 34, 255)}
-     ).save(os.path.join(base, "textures/item/vow_candle.png"))
+icon(candle_top, {"Y": (255, 222, 120, 255), "O": (255, 150, 60, 255), "k": (40, 30, 24, 255),
+                  "G": (230, 186, 92, 255), "d": (60, 44, 34, 255)}
+     ).save(os.path.join(base, "textures/item/vow_candle_flame.png"))
+
+# block textures for placed candles: pale wax (tinted per candle) and a dark wick
+os.makedirs(os.path.join(base, "textures/block"), exist_ok=True)
+wax_block = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        v = 236 - (x % 4 == 3) * 30 + (x % 4 == 1) * 18 - (y // 6) * 4 + rnd.randint(-5, 5)
+        v = max(0, min(255, v))
+        wax_block.putpixel((x, y), (v, v, v, 255))
+for x in range(16):  # drips at the top edge
+    if rnd.random() < 0.4:
+        wax_block.putpixel((x, 0), (255, 255, 255, 255))
+wax_block.save(os.path.join(base, "textures/block/vow_candle_wax.png"))
+wick = Image.new("RGBA", (16, 16), (46, 34, 26, 255))
+for y in range(4):
+    for x in range(16):
+        wick.putpixel((x, y), (20, 14, 10, 255))
+wick.save(os.path.join(base, "textures/block/vow_candle_wick.png"))
 
 wax = [
     "................",

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "vowkeeper_veiled:item/vow_candle"
+    "layer0": "vowkeeper_veiled:item/vow_candle",
+    "layer1": "vowkeeper_veiled:item/vow_candle_flame"
   }
 }

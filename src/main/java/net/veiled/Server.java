@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -63,11 +64,6 @@ public final class Server {
 		s.votary = v.getUUID().toString();
 		s.altar = Compat.jobSite(v).orElse(null);
 		s.altarDim = Compat.dimId(Compat.level(p));
-		if (s.altar != null) {
-			Model.Candle a = new Model.Candle();
-			a.dim = s.altarDim; a.x = s.altar.getX(); a.y = s.altar.getY(); a.z = s.altar.getZ();
-			Store.rites(p.getUUID()).lastAltar = a;
-		}
 		// the villager's badge follows his Devotion
 		Compat.setVillagerLevel(v, Rites.level(votary(s.votary).devotion));
 		SESSIONS.put(p.getUUID(), s);
@@ -147,16 +143,20 @@ public final class Server {
 		}
 		for (Model.Vow vow : Sources.vows(p)) {
 			String k = key(vow.source, vow.id);
-			Model.Bind b = pr.binds.get(k);
-			vow.bound = b != null && "open".equals(b.state);
+			Model.Kindled kd = pr.kindled.get(k);
+			vow.bound = kd != null && "open".equals(kd.state);
 			Model.Pledge pl = pr.pledges.get(k);
 			vow.pledged = pl != null && "open".equals(pl.state);
 			v.vows.add(vow);
 		}
-		for (var e : pr.binds.entrySet()) {
-			Model.Bind b = e.getValue();
-			if ("open".equals(b.state)) v.binds.put(e.getKey(), b);
-			if (("kept".equals(b.state) || "redeemed".equals(b.state)) && !b.closed) v.closings.put(e.getKey(), b.title);
+		for (var e : pr.kindled.entrySet()) if ("open".equals(e.getValue().state)) v.kindled.put(e.getKey(), e.getValue());
+		ItemStack held = p.getMainHandItem();
+		if (CandleLedger.isCandle(held)) {
+			CandleData d = CandleLedger.data(held);
+			v.heldLevel = Math.max(1, d.level());
+			v.heldKindled = d.kindled();
+			var name = held.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+			v.heldName = name == null ? null : name.getString();
 		}
 		for (var e : pr.pledges.entrySet()) if ("open".equals(e.getValue().state)) v.pledges.put(e.getKey(), e.getValue());
 		v.opening = pr.opening;
@@ -250,9 +250,8 @@ public final class Server {
 					VowSource src = Sources.get(sv[0]);
 					if (src != null && sv.length == 2) src.setGrade(p, sv[1], a.num());
 				}
-				case "bind" -> bind(p, s, pr, args(a.arg()));
+				case "kindle" -> kindle(p, s, pr, args(a.arg()));
 				case "pledge" -> pledge(p, s, pr, args(a.arg()));
-				case "closewords" -> closeWords(p, s, pr, a.arg());
 				case "litany" -> litany(p, pr, a.arg());
 				case "buy" -> buy(p, s, pr, a.arg());
 				case "rite" -> rite(p, s, pr, args(a.arg()));
@@ -285,32 +284,34 @@ public final class Server {
 		return lim == Integer.MAX_VALUE ? 99 : lim - pr.bindsToday(today());
 	}
 
-	/** creates a binding and its candle */
-	static Model.Bind newBind(ServerPlayer p, Session s, Model.PlayerRites pr, Model.Vow v, boolean typed, boolean rain) {
-		Model.Bind b = new Model.Bind();
-		b.vow = v.id; b.source = v.source; b.title = Litany.clean(v.title); b.grade = v.grade;
-		b.at = System.currentTimeMillis(); b.typed = typed; b.rain = rain; b.deadline = v.deadline;
-		b.power = Litany.power(pr.opening, pr.closing);
-		b.votary = "votary".equals(s.mode) ? s.votary : null;
-		BlockPos altar = s.altar;
-		String dim = s.altarDim;
-		if (altar == null && pr.lastAltar != null) { altar = new BlockPos(pr.lastAltar.x, pr.lastAltar.y, pr.lastAltar.z); dim = pr.lastAltar.dim; }
-		b.candle = altar == null ? null : Candles.place(dim, altar, key(v.source, v.id));
-		pr.binds.put(key(v.source, v.id), b);
-		return b;
+	/** kindles the vow into the candle in the player's main hand; null when there's no blank candle there */
+	static Model.Kindled newKindled(ServerPlayer p, Session s, Model.PlayerRites pr, Model.Vow v, boolean typed, boolean rain) {
+		String id = CandleLedger.kindle(p, v);
+		if (id == null) return null;
+		Model.Kindled k = new Model.Kindled();
+		k.candle = id; k.vow = v.id; k.source = v.source; k.title = Litany.clean(v.title); k.grade = v.grade;
+		k.level = CandleLedger.state(id).level;
+		k.at = System.currentTimeMillis(); k.typed = typed; k.rain = rain; k.deadline = v.deadline;
+		k.power = Litany.power(pr.opening, pr.closing);
+		k.votary = "votary".equals(s.mode) ? s.votary : null;
+		pr.kindled.put(key(v.source, v.id), k);
+		return k;
 	}
 
-	static void bind(ServerPlayer p, Session s, Model.PlayerRites pr, Net.RiteArgs r) {
+	static void kindle(ServerPlayer p, Session s, Model.PlayerRites pr, Net.RiteArgs r) {
 		Model.Vow v = Sources.find(p, r.source, r.vow);
-		String why = Rites.checkBind(v, pr, bindsLeft(s, pr));
+		ItemStack held = p.getMainHandItem();
+		boolean candle = CandleLedger.isCandle(held);
+		String why = Rites.checkKindle(v, pr, bindsLeft(s, pr), candle ? Math.max(1, CandleLedger.data(held).level()) : 0, candle && CandleLedger.data(held).kindled());
 		if (why != null) { deny(p, why); return; }
-		Model.Bind b = newBind(p, s, pr, v, r.typed, false);
+		Model.Kindled b = newKindled(p, s, pr, v, r.typed, false);
+		if (b == null) { deny(p, "Hold a Vow Candle in your hand to kindle a vow."); return; }
 		String today = today();
 		if (!today.equals(pr.bindDay)) { pr.bindDay = today; pr.bindCount = 0; }
 		if ("pilgrim".equals(s.mode)) { pr.visit.bindsLeft--; pr.visit.vowTaken = true; } else pr.bindCount++;
 		addDevotion(p, s.votary, Rites.DEV_BIND);
 		ritual(p, s, false);
-		note(p, b.candle == null ? L.f("Bound: %s", b.title) : L.f("Bound: %s  -  a candle burns on the Altar", b.title), 0xFFFFD86A, "vowkeeper_veiled:vow_candle");
+		note(p, L.f("Kindled: %s  -  place the candle on a Vow Altar", b.title), 0xFFFFD86A, "vowkeeper_veiled:vow_candle");
 	}
 
 	static void pledge(ServerPlayer p, Session s, Model.PlayerRites pr, Net.RiteArgs r) {
@@ -383,26 +384,9 @@ public final class Server {
 		if (kind.equals(Rites.TWIN)) pr.twinDay = today;
 		if (kind.equals(Rites.ECHO)) pr.echoWeek = week;
 		if (fromPilgrim) { pr.visit.used.add(kind); pr.visit.vowTaken = true; }
-		// sealing speaks the mantra: it binds the vow too (not counted toward the day's bindings)
-		Model.Bind b = pr.binds.get(k);
-		if (kind.equals(Rites.VIGIL)) { /* habits carry no candle */ }
-		else if (b == null || !"open".equals(b.state)) newBind(p, s, pr, v, r.typed, false);
-		else if (r.typed) b.typed = true;
 		addDevotion(p, s.votary, Rites.DEV_BIND);
 		ritual(p, s, true);
 		note(p, L.f("Sealed: %s on %s", Rites.label(kind), pl.title), 0xFFC58CFF, "vowkeeper_veiled:veiled_wax");
-	}
-
-	static void closeWords(ServerPlayer p, Session s, Model.PlayerRites pr, String k) {
-		Model.Bind b = pr.binds.get(k);
-		if (b == null || b.closed || !("kept".equals(b.state) || "redeemed".equals(b.state))) return;
-		b.closed = true;
-		Candles.remove(p.level().getServer(), b);
-		addDevotion(p, b.votary != null ? b.votary : s.votary, Rites.DEV_CLOSE);
-		ServerLevel level = Compat.level(p);
-		Compat.sound(level, p.getX(), p.getY(), p.getZ(), SoundEvents.CANDLE_EXTINGUISH, 1f, 0.8f);
-		Compat.particles(level, ParticleTypes.END_ROD, p.getX(), p.getY() + 1.5, p.getZ(), 10, 0.4, 0.02);
-		note(p, L.f("It is done: %s", b.title), 0xFF8FD27A, "minecraft:candle");
 	}
 
 	static void litany(ServerPlayer p, Model.PlayerRites pr, String id) {
@@ -508,7 +492,9 @@ public final class Server {
 		if (id == null) { deny(p, "The vow couldn't be made."); return; }
 		Model.Vow v = new Model.Vow();
 		v.id = id; v.source = src.id(); v.title = title; v.grade = grade; v.deadline = deadline; v.createdAt = now;
-		newBind(p, s, pr, v, r.typed, rain);
+		// holding a blank candle: the new vow is kindled into it at once
+		ItemStack held = p.getMainHandItem();
+		if (CandleLedger.isCandle(held) && !CandleLedger.data(held).kindled()) newKindled(p, s, pr, v, r.typed, rain);
 		if (rain) { pr.visit.used.add(Rites.RAINVOW); pr.visit.vowTaken = true; }
 		addDevotion(p, s.votary, Rites.DEV_BIND);
 		ritual(p, s, true);

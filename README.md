@@ -1,4 +1,4 @@
-# Vowkeeper: The Veiled 0.1.4 (Minecraft Java 26.3, Fabric)
+# Vowkeeper: The Veiled 0.2.0 (Minecraft Java 26.3, Fabric)
 
 **Download:** the jar is on the [Releases](../../releases) page. Install it next to Vowkeeper and Fabric API.
 
@@ -19,24 +19,41 @@ your vows on the right, and tabs for **Wares** (emeralds) and your **Litany**.
 
 ## The rites
 
+- **You never have to go back.** Rewards are settled on their own the moment Super Productivity reports a vow done or
+  missed, wherever you are; the reveal waits in the Vowbook (K). Talking to the Veiled is only for *starting* rites.
 - **Your Litany:** pick an opening and a closing line (24 of each; you start with 4, more come with Votary ranks and the
   Pilgrim). Each vow is woven in: *"By ember and by ink, I bind myself: Write the report, a heavy burden, before the third dusk. What I promise, I keep."*
 - **Stronger lines:** the 24 openings and 24 closings come in five tiers, unlocked in order: Whispered (the 4 you start
-  with, +0), Spoken (+1 %), Sworn (+2 %), Graven (+3 %), Dread (+5 %). The opening's and the closing's bonus add to the
-  binding's +10 % (so up to +20 %), fixed at the moment you bind. Later lines are longer and darker, so they take longer
+  with, +0), Spoken (+1 %), Sworn (+2 %), Graven (+3 %), Dread (+5 %). The opening's and the closing's bonus add to a
+  kindled vow (up to +10 %), fixed at the moment you kindle. Later lines are longer and darker, so they take longer
   to chant or type, and the rite gets louder: more runes, soul fire, deep bells, trembling words.
-- **Binding:** hold **Hold to chant** (or Space) while the words light up; or, from Cantor on (and with the Pilgrim),
-  **Type it** yourself. Kept: +10 %, and +5 % more if you typed it. A missed vow loses only the bonus.
-- **Vow Candles:** every bound vow puts a small candle on the Votary's Altar, coloured by difficulty (white, yellow,
-  orange, soul-blue, purple). Every player sees them; no titles are ever shown in the world. The flame smokes when the
-  deadline is less than a day away; kept vows leave an unlit stub until you speak the **closing words** (+1 Devotion);
-  broken vows leave a red, smoking stub for a day.
-- **Pledges** (each also binds the vow):
+- **Kindling** (replaces the old Binding): hold a **Vow Candle** in your main hand, right-click a Votary or the
+  Pilgrim, pick **Kindling** and a vow, then chant (hold **Hold to chant** or Space) or, from Cantor on, **Type it**.
+  The vow now lives in that one candle: it takes the vow's colour (trivial white, easy yellow, medium orange, hard
+  soul-blue, epic violet), glows, stops stacking and shows the vow, its difficulty and deadline in its tooltip (only to
+  you; other players see "A sealed vow").
+- **Candle levels I-V.** Power = 10 + 5 x level (+15 % at I, +35 % at V). New candles are level I.
+
+| What happens | On a Vow Altar | Anywhere else (carried, in a chest, on a table) |
+| --- | --- | --- |
+| Vow kept | full power + Litany lines + 5 % if typed, the candle **rises a level** | half the candle's power (+ lines + typed), level unchanged |
+| Vow missed | extra Debt of half the power, the candle stays, **falls a level** (not below I) | extra Debt of the full power, and the candle **is lost** |
+| Candle broken off the Altar while the vow is open | the vow breaks: 15 Debt x level, candle lost | - |
+
+  Either way the flame goes out and the candle is blank again (keeps its level and name), ready for the next vow.
+- **Placing candles:** right-click a block with a candle: up to four share one spot, and right-click with an empty hand
+  takes the last one back unharmed. On top of a Vow Altar only one kindled candle fits, and it can't be taken back: it
+  burns until the vow ends (breaking it breaks the vow). Everyone sees the flames and colours; nobody else sees titles.
+- **Renaming** a candle on an anvil is encouraged ("Grandmother's Taper"): names and levels keep candles apart, so you
+  can choose which one carries which vow. Blank candles only stack with blank candles of the same level and name.
+- **Jade:** looking at placed candles shows each candle's name, level, power, colour and, for your own, the vow, deadline
+  and what keeping or missing would do.
+- **Pledges** (a pledge rides on its own; it no longer needs a candle):
 
 | Pledge | Rank | Kept | Broken |
 | --- | --- | --- | --- |
 | Votive Offering (valuables, size by the vow's weight) | Acolyte | items back + 15 / 30 / 50 % | items to the Collector's vault (72 h, ransom) |
-| Weighted Oath (1 Vow Candle) | Cantor | reward x1.5 | penalty x1.25 |
+| Weighted Oath (1 blank Vow Candle, lowest level first) | Cantor | reward x1.5 | penalty x1.25 |
 | Vigil (valuables, on a habit, 7 days) | Cantor | +25 % of its Favor per kept day, items back, Uncommon Cache | under half the goal: items to the vault |
 | Ember of Haste (1 Veiled Wax) | Celebrant | +40 % and a Common Cache if done by the sooner date | only the bonus is lost |
 | Absolution (1 wax + 2 candles) | Celebrant | broken vow finished within 48 h: the rest of its Debt is lifted | - |
@@ -53,7 +70,7 @@ your vows on the right, and tabs for **Wares** (emeralds) and your **Litany**.
   Twin Seal and offerings scale with the vow's weight; pledged items leave your inventory at once; un-ticking a kept vow
   takes the rite bonus back; a deleted vow gives its pledge back.
 
-Rewards from rites appear as reveals in the Vowbook (chips like "Bound by mantra +10%"), exactly like Vowkeeper's own.
+Rewards from rites appear as reveals in the Vowbook (chips like "Candle III on the Altar +25%"), exactly like Vowkeeper's own.
 
 ## Language
 
@@ -66,7 +83,7 @@ To choose one regardless of Minecraft's setting, set `"language": "de_de"` or `"
 
 | Item | Recipe |
 | --- | --- |
-| Vow Candle (x2) | candle + gold nugget |
+| Vow Candle (x2, level I) | candle + gold nugget |
 | Veiled Wax | honeycomb + ink sac + amethyst shard |
 | Litany Scroll | 2 paper + gold nugget (use it to hear your Litany) |
 
@@ -82,8 +99,9 @@ Allowed in singleplayer, or on a server with `"testCommands": true` in `config/v
 | Folder | What |
 | --- | --- |
 | `src/main/java/net/veiled/core` | Pure rules, no Minecraft: `Rites` (ranks, pledges, fair play, outcomes, the Pilgrim), `Litany`, `Days`, `Model` |
-| `src/test/java/.../RitesChecks.java` | 144 checks of every number above |
-| `src/main/java/net/veiled` | Server half: registration, the Pilgrim, candles, actions, upkeep, saving |
+| `src/test/java/.../RitesChecks.java` | 165 checks of every number above |
+| `src/main/java/net/veiled` | Server half: registration, the Pilgrim, Vow Candles (`VowCandleItem/Block/BlockEntity`, `CandleLedger`, `CandleData`), actions, upkeep, saving |
+| `src/client/java/net/veiled/client/compat/VeiledJade.java` | The Jade plugin (loaded only when Jade is installed) |
 | `src/main/java/net/veiled/api/VowSource.java` | The interface a vow mod implements |
 | `src/main/java/net/vowkeeper/VeiledBridge.java` | Vowkeeper's `VowSource`. It sits in Vowkeeper's package inside this jar, so Vowkeeper needs no change |
 | `src/client/java/net/veiled/client` | The rite screen, the Pilgrim's renderer, copies of Vowkeeper's `Gfx` / `Ui` / `Sfx` |
@@ -122,7 +140,7 @@ Implement `net.veiled.api.VowSource` and list it in that mod's `fabric.mod.json`
 ```
 
 Return `canCreate() = true` and implement `createVow(...)`, and The Veiled offers **Make a vow** at the Votary (and
-"Vow under the Rain" with the Pilgrim): name, difficulty, deadline, then the mantra; the vow starts bound with its candle lit.
+"Vow under the Rain" with the Pilgrim): name, difficulty, deadline, then the mantra; if you hold a blank Vow Candle the new vow is kindled into it.
 `altarBlocks()` adds its own altar block as a Votary workstation.
 
 ## Not in 0.1.0 (from design addendum 12)

@@ -38,37 +38,55 @@ public final class Model {
 		public boolean bound, pledged;
 	}
 
-	/** where a candle stands */
-	public static class Candle {
+	/** a block position in a dimension */
+	public static class Pos {
 		public String dim;
 		public int x, y, z;
-		public int slot;
-		/** unique tag part for the display entity */
-		public String key;
-		/** what the world shows right now: "" (nothing) | "lit" | "stub" | "broken" */
-		public String shown = "";
+		public Pos() {}
+		public Pos(String dim, int x, int y, int z) { this.dim = dim; this.x = x; this.y = y; this.z = z; }
+		public boolean same(String d, int px, int py, int pz) { return dim != null && dim.equals(d) && x == px && y == py && z == pz; }
 	}
 
-	/** a vow bound by speaking the mantra */
-	public static class Bind {
-		public String vow, source, title;
+	/** a vow kindled into a Vow Candle (the vow's side; the candle's side is CandleState) */
+	public static class Kindled {
+		public String candle, vow, source, title;
 		public int grade;
+		/** the candle's level when the vow was kindled */
+		public int level;
 		public long at;
-		/** the mantra was typed rather than chanted (+5 % if the vow is kept) */
+		/** the mantra was typed (+5 % if kept) */
 		public boolean typed;
-		/** what the Litany lines it was spoken with add to the binding bonus (0..10 percentage points) */
+		/** what the Litany lines add (0..10 percentage points) */
 		public int power;
-		/** made with the Pilgrim ("Vow under the rain", +20 % if kept) */
+		/** made in the Pilgrim's rain (+20 % if kept) */
 		public boolean rain;
-		/** the Votary (villager UUID) it was bound with, or null for the Pilgrim */
+		/** the Votary it was kindled with (his Devotion grows when it's kept on the Altar), or null for the Pilgrim */
 		public String votary;
-		public Candle candle;
-		/** "open" | "kept" | "missed" | "redeemed" | "gone" */
-		public String state = "open";
-		public boolean closed;
-		public long settledAt;
-		/** a deadline it had when bound (for the flickering flame) */
 		public Long deadline;
+		/** "open" | "kept" | "missed" | "broken" | "gone" */
+		public String state = "open";
+		/** the Debt or Favor of the outcome has been credited */
+		public boolean granted;
+		public long settledAt;
+	}
+
+	/**
+	 * A candle that carries (or carried) a vow, by its id. The item or block holding it follows this record whenever
+	 * the server sees it (in an inventory, or as a placed candle), then the record is removed.
+	 */
+	public static class CandleState {
+		public String owner;
+		public int level = 1;
+		public String vowKey, title;
+		public int grade;
+		public Long deadline;
+		/** the vow is still on it */
+		public boolean open = true;
+		/** the candle is gone (a missed vow while it wasn't on the Altar, or broken off the Altar) */
+		public boolean lost;
+		/** the Altar it burns on, or null */
+		public Pos altar;
+		public long changed;
 	}
 
 	/** a pledge on one vow */
@@ -121,6 +139,7 @@ public final class Model {
 		public long departAt;
 		public List<String> offers = new ArrayList<>();
 		public Set<String> used = new LinkedHashSet<>();
+		/** vows he will still kindle this visit */
 		public int bindsLeft = 3;
 		/** the Litany fragment he brings (given at farewell or when he leaves) */
 		public String gift;
@@ -134,7 +153,8 @@ public final class Model {
 		public int v = 1;
 		public String opening = "o1", closing = "c1";
 		public Set<String> fragments = new LinkedHashSet<>(Litany.starting());
-		public Map<String, Bind> binds = new LinkedHashMap<>();
+		/** kindled vows, by "source|vow id" */
+		public Map<String, Kindled> kindled = new LinkedHashMap<>();
 		public Map<String, Pledge> pledges = new LinkedHashMap<>();
 		public List<Paid> paid = new ArrayList<>();
 		/** Absolution: vow id -> until (ms) */
@@ -145,14 +165,12 @@ public final class Model {
 		public String lastVisitDay, rolledDay;
 		public int visits;
 		public Visit visit;
-		/** the Altar of the last Votary used (Pilgrim bindings put their candles here) */
-		public Candle lastAltar;
 		/** fragments given by Votary level-ups (villager uuid + level) so each is given once */
 		public Set<String> levelGifts = new LinkedHashSet<>();
 
 		public PlayerRites upgrade() {
 			if (fragments == null || fragments.isEmpty()) fragments = new LinkedHashSet<>(Litany.starting());
-			if (binds == null) binds = new LinkedHashMap<>();
+			if (kindled == null) kindled = new LinkedHashMap<>();
 			if (pledges == null) pledges = new LinkedHashMap<>();
 			if (paid == null) paid = new ArrayList<>();
 			if (absolution == null) absolution = new LinkedHashMap<>();
@@ -162,7 +180,7 @@ public final class Model {
 			return this;
 		}
 
-		/** binds made today (the daily limit) */
+		/** vows kindled today (the daily limit) */
 		public int bindsToday(String today) { return today.equals(bindDay) ? bindCount : 0; }
 	}
 
@@ -173,12 +191,12 @@ public final class Model {
 	/** world-wide: world/vowkeeper_veiled/world.json */
 	public static class World {
 		public Map<String, Votary> votaries = new LinkedHashMap<>();
-		/** "dim|x|y|z" -> five candle slots (candle key or null) */
-		public Map<String, List<String>> altars = new LinkedHashMap<>();
+		/** candles that carry a vow, or whose outcome hasn't reached the item yet, by candle id */
+		public Map<String, CandleState> candles = new LinkedHashMap<>();
 
 		public World upgrade() {
 			if (votaries == null) votaries = new LinkedHashMap<>();
-			if (altars == null) altars = new LinkedHashMap<>();
+			if (candles == null) candles = new LinkedHashMap<>();
 			return this;
 		}
 	}
@@ -215,16 +233,21 @@ public final class Model {
 		public int entity;
 		public long now;
 		public int level, devotion, nextAt;
-		/** binds left today (-1 = no limit) */
+		/** vows that can still be kindled today (-1 = no limit) */
 		public int bindsLeft;
 		public long leaveAt;
 		/** the Pilgrim will leave as soon as you close his screen */
 		public boolean departing;
 		public List<Vow> vows = new ArrayList<>();
-		public Map<String, Bind> binds = new LinkedHashMap<>();
+		/** kindled vows, by "source|vow id" */
+		public Map<String, Kindled> kindled = new LinkedHashMap<>();
 		public Map<String, Pledge> pledges = new LinkedHashMap<>();
-		/** kept, bound vows waiting for their closing words: id -> title */
-		public Map<String, String> closings = new LinkedHashMap<>();
+		/** the candle in the player's main hand: level, or 0 when it isn't a Vow Candle */
+		public int heldLevel;
+		/** that candle already carries a vow */
+		public boolean heldKindled;
+		/** its custom name, if it was renamed */
+		public String heldName;
 		public String opening, closing;
 		public List<String> fragments = new ArrayList<>();
 		/** how many of each relevant item the player carries */

@@ -79,7 +79,7 @@ public final class Compat {
 		var inv = p.getInventory();
 		for (int i = 0; i < MAIN_SLOTS; i++) {
 			ItemStack st = inv.getItem(i);
-			if (!st.isEmpty() && st.is(it)) n += st.getCount();
+			if (!st.isEmpty() && st.is(it) && !kindledCandle(st)) n += st.getCount();
 		}
 		return n;
 	}
@@ -91,17 +91,25 @@ public final class Compat {
 		Item it = item(id);
 		var inv = p.getInventory();
 		int left = n;
-		for (int i = 0; i < MAIN_SLOTS && left > 0; i++) {
-			ItemStack st = inv.getItem(i);
-			if (st.isEmpty() || !st.is(it)) continue;
-			int k = Math.min(left, st.getCount());
-			st.shrink(k);
-			inv.setItem(i, st);
-			left -= k;
+		// Vow Candles: the lowest level is spent first, so a grown candle isn't burned by accident
+		int passes = CandleLedger.isCandle(new ItemStack(it)) ? 5 : 1;
+		for (int pass = 1; pass <= passes && left > 0; pass++) {
+			for (int i = 0; i < MAIN_SLOTS && left > 0; i++) {
+				ItemStack st = inv.getItem(i);
+				if (st.isEmpty() || !st.is(it) || kindledCandle(st)) continue;
+				if (passes > 1 && CandleLedger.data(st).level() != pass) continue;
+				int k = Math.min(left, st.getCount());
+				st.shrink(k);
+				inv.setItem(i, st);
+				left -= k;
+			}
 		}
 		inv.setChanged();
 		return true;
 	}
+
+	/** a Vow Candle that carries (or carried) a vow: never taken as a cost */
+	static boolean kindledCandle(ItemStack st) { return CandleLedger.isCandle(st) && CandleLedger.data(st).kindled(); }
 
 	public static ItemStack stack(String id, int n) {
 		Item it = item(id);

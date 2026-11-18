@@ -373,6 +373,86 @@ public final class LangDe {
 		p("rare", "selten");
 		p("uncommon", "ungewöhnlich");
 		p("Rites tab", "Riten");
+		// 0.2.0: Kindling and Vow Candles
+		p("Kindling", "Entzündung");
+		p("Kindle vows and seal pledges", "Gelübde entzünden und Pfänder siegeln");
+		p("Hold a Vow Candle and speak your mantra: the vow is kindled into the candle. Burning on a Vow Altar when the vow is kept: full effect and the candle grows a level. Kept elsewhere: half. Missed: extra Debt, and a candle that wasn't on the Altar is lost.",
+			"Halte eine Gelübdekerze und sprich dein Mantra: Das Gelübde wird in die Kerze entzündet. Brennt sie auf einem Gelübdealtar, wenn das Gelübde gehalten wird: volle Wirkung, und die Kerze steigt eine Stufe. Anderswo gehalten: die Hälfte. Verfehlt: zusätzliche Schuld, und eine Kerze, die nicht auf dem Altar stand, ist verloren.");
+		p("Hold a Vow Candle in your hand to kindle a vow.", "Halte eine Gelübdekerze in der Hand, um ein Gelübde zu entzünden.");
+		p("This candle already carries a vow.", "Diese Kerze trägt bereits ein Gelübde.");
+		p("Habits are kept with a Vigil, not a candle.", "Gewohnheiten hält man mit einer Nachtwache, nicht mit einer Kerze.");
+		p("A candle already carries this vow.", "Eine Kerze trägt dieses Gelübde bereits.");
+		p("No more kindling today with this figure.", "Heute keine Entzündungen mehr bei dieser Gestalt.");
+		p("Kept, burning on the Altar: +%s %% (about +%s Favor), the candle rises to %s", "Gehalten, brennend auf dem Altar: +%s %% (etwa +%s Gunst), die Kerze steigt auf %s");
+		p("Kept elsewhere: +%s %% (about +%s Favor)", "Anderswo gehalten: +%s %% (etwa +%s Gunst)");
+		p("Missed on the Altar: +%s Debt, the candle falls to %s", "Verfehlt auf dem Altar: +%s Schuld, die Kerze fällt auf %s");
+		p("Missed elsewhere: +%s Debt, and the candle is lost", "Anderswo verfehlt: +%s Schuld, und die Kerze ist verloren");
+		p("Broken off the Altar: +%s Debt, and the candle is lost", "Vom Altar gebrochen: +%s Schuld, und die Kerze ist verloren");
+		p("Kindled: %s  -  place the candle on a Vow Altar", "Entzündet: %s  -  stell die Kerze auf einen Gelübdealtar");
+		p("Hold it when you speak to one of the Veiled to kindle a vow into it.", "Halte sie, wenn du mit einem der Verhüllten sprichst, um ein Gelübde in ihr zu entzünden.");
+		p("A sealed vow", "Ein versiegeltes Gelübde");
+		p("A sealed vow of %s", "Ein versiegeltes Gelübde von %s");
+		p("Vow: %s", "Gelübde: %s");
+		p("No deadline", "Keine Frist");
+		p("Level %s  -  power +%s %%", "Stufe %s  -  Kraft +%s %%");
+		p("(level %s, power +%s %%)", "(Stufe %s, Kraft +%s %%)");
+		p("Vow Candle %s  -  power +%s %%", "Gelübdekerze %s  -  Kraft +%s %%");
+		p("\"%s\"  -  level %s, power +%s %%", "\"%s\"  -  Stufe %s, Kraft +%s %%");
+		p("On a Vow Altar when it's kept: full effect, +1 level. Elsewhere: half.", "Auf einem Gelübdealtar, wenn es gehalten wird: volle Wirkung, +1 Stufe. Anderswo: die Hälfte.");
+		p("Missed: on the Altar it loses a level; anywhere else it is lost.", "Verfehlt: Auf dem Altar verliert sie eine Stufe, anderswo ist sie verloren.");
+		p("Only a candle that carries a vow burns on the Altar.", "Nur eine Kerze, die ein Gelübde trägt, brennt auf dem Altar.");
+		p("This candle carries someone else's vow.", "Diese Kerze trägt das Gelübde eines anderen.");
+		p("Its vow is over. Kindle a new one first.", "Ihr Gelübde ist vorbei. Entzünde zuerst ein neues.");
+		p("It burns on the Altar. Keep the vow and it grows; break it off and the vow breaks.", "Sie brennt auf dem Altar. Halte das Gelübde, und sie wächst; brich sie ab, und das Gelübde bricht.");
+		p("Bound to the Altar until its vow is kept or missed. Breaking it breaks the vow.", "An den Altar gebunden, bis ihr Gelübde gehalten oder verfehlt ist. Sie abzubrechen bricht das Gelübde.");
+		p("Candle %s on the Altar +%s%%", "Kerze %s auf dem Altar +%s%%");
+		p("Candle %s, not on the Altar +%s%%", "Kerze %s, nicht auf dem Altar +%s%%");
+		p("Litany lines +%s%%", "Litaneizeilen +%s%%");
+		p("Spoken by heart +%s%%", "Auswendig gesprochen +%s%%");
+		p("Vow under the rain +%s%%", "Gelübde im Regen +%s%%");
+		p("KINDLED VOW KEPT", "ENTZÜNDETES GELÜBDE GEHALTEN");
+		p("THE FLAME GOES OUT", "DIE FLAMME ERLISCHT");
+		p("THE CANDLE IS LOST", "DIE KERZE IST VERLOREN");
+		p("THE VOW IS BROKEN", "DAS GELÜBDE IST GEBROCHEN");
+		p("The candle rises to level %s.", "Die Kerze steigt auf Stufe %s.");
+		p("Burning on a Vow Altar, it would have paid twice the candle's share and grown a level.", "Auf einem Gelübdealtar brennend hätte sie den doppelten Kerzenanteil gezahlt und wäre eine Stufe gestiegen.");
+		p("It stays on the Altar, unlit, and falls to level %s.", "Sie bleibt erloschen auf dem Altar und fällt auf Stufe %s.");
+		p("It wasn't burning on a Vow Altar, so it crumbles to ash: double the candle's toll.", "Sie brannte nicht auf einem Gelübdealtar und zerfällt zu Asche: doppelter Kerzenzoll.");
+		p("The flame of \"%s\" goes out: the candle falls to level %s", "Die Flamme von \"%s\" erlischt: Die Kerze fällt auf Stufe %s");
+		p("The candle of \"%s\" crumbles to ash", "Die Kerze von \"%s\" zerfällt zu Asche");
+		p("\"%s\" is gone: its candle is blank again", "\"%s\" ist fort: Ihre Kerze ist wieder leer");
+		p("Its candle (level %s) was broken off the Altar.", "Ihre Kerze (Stufe %s) wurde vom Altar gebrochen.");
+		p("trivial (white wax)", "trivial (weißes Wachs)");
+		p("easy (yellow wax)", "leicht (gelbes Wachs)");
+		p("medium (orange wax)", "mittel (oranges Wachs)");
+		p("hard (soul-blue wax)", "schwer (seelenblaues Wachs)");
+		p("epic (violet wax)", "episch (violettes Wachs)");
+		p("ungraded (ivory wax)", "unbewertet (elfenbeinfarbenes Wachs)");
+		p("Grows with every rite done with this Votary: kindling 1, a vow kept on the Altar 3 (hard 5, epic 7), kept elsewhere 1, a kept pledge 3, a kept Vigil 5.",
+			"Wächst mit jedem Ritus bei diesem Geweihten: Entzündung 1, auf dem Altar gehaltenes Gelübde 3 (schwer 5, episch 7), anderswo gehalten 1, gehaltenes Pfand 3, gehaltene Nachtwache 5.");
+		p("Kindling: no limit", "Entzündungen: unbegrenzt");
+		p("Kindlings left: %s", "Entzündungen übrig: %s");
+		p("The Pilgrim kindles 3 vows per visit.", "Der Pilger entzündet 3 Gelübde pro Besuch.");
+		p("No vows to kindle here. Install Vowkeeper (Super Productivity) or the stand-alone vow mod, and the figures will take your vows. Their wares still work.",
+			"Hier gibt es keine Gelübde zu entzünden. Installiere Vowkeeper (Super Productivity) oder die eigenständige Gelübde-Mod, dann nehmen die Gestalten deine Gelübde an. Ihre Waren funktionieren trotzdem.");
+		p("Kindled: a Vow Candle carries it", "Entzündet: Eine Gelübdekerze trägt es");
+		p("The candle in your hand", "Die Kerze in deiner Hand");
+		p("Kindling speaks the vow into this candle. Close the screen to take a different one: renamed and higher-level candles are kept apart.",
+			"Die Entzündung spricht das Gelübde in diese Kerze. Schließ den Bildschirm, um eine andere zu nehmen: Umbenannte Kerzen und solche höherer Stufe bleiben getrennt.");
+		p("%s lines: +%s %% on top of the candle", "%s Zeilen: +%s %% zusätzlich zur Kerze");
+		p("%s line: +%s %% on a kept, kindled vow", "%s Zeile: +%s %% auf ein gehaltenes, entzündetes Gelübde");
+		p("Your lines add +%s %% to every kindled vow", "Deine Zeilen geben jedem entzündeten Gelübde +%s %%");
+		p("Burning on a Vow Altar", "Brennt auf einem Gelübdealtar");
+		p("Blank: no vow. Hold it when you speak to one of the Veiled.", "Leer: kein Gelübde. Halte sie, wenn du mit einem der Verhüllten sprichst.");
+		p("Deadline passed: settling soon", "Frist vorbei: wird gleich abgerechnet");
+		p("Kept: full effect, rises to level %s", "Gehalten: volle Wirkung, steigt auf Stufe %s");
+		p("Missed: falls to level %s. Broken off: +%s Debt", "Verfehlt: fällt auf Stufe %s. Abgebrochen: +%s Schuld");
+		p("Not on a Vow Altar: half effect if kept, lost if missed", "Nicht auf einem Gelübdealtar: halbe Wirkung, wenn gehalten, verloren, wenn verfehlt");
+		p("Mantra", "Mantra");
+		p("Name", "Name");
+		p("Waiting", "Wartet");
+		p("Nothing more", "Nichts weiter");
+		p("Wrong letter: press Backspace", "Falscher Buchstabe: drück die Rücktaste");
 	}
 
 	/** the Litany lines in German, in the same order (and tiers) as the English ones */

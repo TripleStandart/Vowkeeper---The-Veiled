@@ -5,7 +5,11 @@
   "entity.vowkeeper_veiled.pilgrim": "Verhüllter Pilger",
   "entity.vowkeeper_veiled.villager.votary": "Geweihter",
   "entity.minecraft.villager.vowkeeper_veiled.votary": "Geweihter",
-  "item.vowkeeper_veiled.vow_candle.tip": "Brennt für einen Schweren Schwur oder eine Lossprechung.",
+  "item.vowkeeper_veiled.vow_candle.tip": "Entzünde bei einem der Verhüllten ein Gelübde in ihr. Leere Kerzen bezahlen auch einen Schweren Schwur oder eine Lossprechung.",
   "item.vowkeeper_veiled.veiled_wax.tip": "Siegelt: Glut der Eile, Zwillingssiegel, Echosiegel, Omen.",
-  "item.vowkeeper_veiled.litany_scroll.tip": "Benutze sie, um deine Litanei zu hören. Ändern kannst du sie beim Geweihten oder beim Pilger."
+  "item.vowkeeper_veiled.litany_scroll.tip": "Benutze sie, um deine Litanei zu hören. Ändern kannst du sie beim Geweihten oder beim Pilger.",
+  "item.vowkeeper_veiled.vow_candle.leveled": "Gelübdekerze %s",
+  "item.vowkeeper_veiled.vow_candle.kindled": "Entzündete Gelübdekerze %s",
+  "block.vowkeeper_veiled.vow_candle": "Gelübdekerze",
+  "config.jade.plugin_vowkeeper_veiled.vow_candle": "Gelübdekerzen"
 }

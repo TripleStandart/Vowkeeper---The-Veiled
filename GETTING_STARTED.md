@@ -27,14 +27,23 @@ To build it yourself instead: install Java 25, run `.\gradlew.bat build` in this
 3. Right-click him.
    **You should see** the rite screen: "THE VOTARY", "Acolyte", rites on the left, your vows on the right.
 
-## Step 8 · Bind a vow
+## Step 8 · Kindle a vow into a candle
 
-1. Click **Binding**, then click one of your graded vows on the right (set stars on the card if it has none).
-2. Hold **HOLD TO CHANT** (or Space). The words light up one by one.
-   **You should see** a golden flash and a toast "Bound: ...", and a small lit candle on the Vow Altar.
-3. Tick that task off in Super Productivity and wait up to a minute.
-   **You should see** the candle go out with smoke. Press K: the reveal shows "BOUND VOW KEPT" with the chip
-   "Bound by mantra +10%". Right-click the Votary again and click **Speak** on "Closing words" to remove the stub.
+1. Craft Vow Candles (candle + gold nugget gives 2) or, in creative, type `/give @s vowkeeper_veiled:vow_candle 4`.
+   Hold one in your main hand.
+2. Right-click the Votary. Click **Kindling**, then one of your graded vows on the right.
+   **You should see** above the vow text a line with your candle: "Vow Candle I - power +15 %".
+3. Hold **HOLD TO CHANT** (or Space). The words light up one by one.
+   **You should see** a golden flash and "Kindled: ... - place the candle on a Vow Altar". The candle in your hand is
+   now coloured (by difficulty), glows, and its tooltip shows "Kindled Vow Candle I", the vow and the deadline.
+4. Right-click the top of the Vow Altar with it.
+   **You should see** "It burns on the Altar..." and a single tall candle with a flame and rising runes.
+   With Jade installed, look at it: name, level, your vow, deadline, and what keeping or missing does.
+5. Tick that task off in Super Productivity. You don't need to go anywhere; wait up to a minute.
+   **You should see** the flame go out. Press K: the reveal shows "KINDLED VOW KEPT", "The candle rises to level II",
+   and the chip "Candle I on the Altar +15%". Right-click the candle with an empty hand: it's yours again, blank, level II.
+6. To see the other outcomes: kindle a vow and keep the candle in your inventory (kept = half, missed = candle lost),
+   or leave it on the Altar past a deadline (it stays and falls a level).
 
 ## Step 9 · Try a pledge
 
@@ -49,12 +58,12 @@ To build it yourself instead: install Java 25, run `.\gradlew.bat build` in this
 1. Stand outside on the surface and type `/veiled pilgrim`.
    **You should see** "A bell tolls far away..." and, 24 to 40 blocks away, a black-robed figure with two soul-fire
    lanterns circling him. Normally he comes at most once a day by himself, after 15 minutes of play.
-2. Right-click him: three rites, binding, his wares. **Farewell** sends him away and leaves you a Litany line.
+2. Right-click him: three rites, Kindling, his wares. **Farewell** sends him away and leaves you a Litany line.
 
 ## Settings
 
 - `config\vowkeeper_veiled.json`: the Pilgrim's chances, `stayDays` (in-game days he stays at most, 0.1-2), `leaveAfterVowSeconds`, altar blocks, candles on/off, particles, test commands.
-- `saves\<world>\vowkeeper_veiled\<your-uuid>.json`: your Litany, bindings and pledges. `world.json`: each Votary's Devotion and the candle places.
+- `saves\<world>\vowkeeper_veiled\<your-uuid>.json`: your Litany, kindled vows and pledges. `world.json`: each Votary's Devotion and the book of all kindled candles.
 
 ## German
 
@@ -66,6 +75,8 @@ Or put `"language": "de_de"` in `config\vowkeeper_veiled.json`.
 | You see | Do this |
 | --- | --- |
 | Villager never takes the altar | He must be unemployed (no other workstation) and it must be day. Break and replace the altar. |
-| "No vows to bind here" on the screen | Vowkeeper isn't loaded, or it isn't linked to Super Productivity yet (press K once). |
+| "No vows to kindle here" on the screen | Vowkeeper isn't loaded, or it isn't linked to Super Productivity yet (press K once). |
 | "Waiting for your vows to be read again" | Super Productivity was read more than 2 minutes ago. Leave the screen open a few seconds and try again. |
+| "Hold a Vow Candle in your hand to kindle a vow." | Put a blank Vow Candle in your main hand, close the screen and right-click the figure again. |
+| A candle won't go on the Altar | Only a candle with an open vow of yours burns there, and only on the Altar's top. |
 | A crash or "Something went wrong" | Send `logs\latest.log` from the instance folder (Prism: right-click the instance > Folder). |

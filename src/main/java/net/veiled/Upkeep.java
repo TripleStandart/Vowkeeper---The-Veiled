@@ -10,6 +10,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 
 import net.veiled.api.VowSource;
 import net.veiled.core.Days;
+import net.veiled.core.Kindle;
 import net.veiled.core.L;
 import net.veiled.core.Litany;
 import net.veiled.core.Model;
@@ -35,6 +36,8 @@ public final class Upkeep {
 	public static void onJoin(ServerPlayer p) {
 		SESSION_START.put(p.getUUID(), System.currentTimeMillis());
 		Store.rites(p.getUUID());
+		// version 0.1.x put little candle displays on the Altar; those are gone now
+		for (ServerLevel l : p.level().getServer().getAllLevels()) Compat.killTag(l, "veiled_candle");
 	}
 
 	public static void onLeave(ServerPlayer p) {
@@ -67,35 +70,46 @@ public final class Upkeep {
 	// ------------------------------------------------------------------ settling vows
 
 	static void settle(ServerPlayer p, Model.PlayerRites pr, long now) {
-		if (pr.binds.isEmpty() && pr.pledges.isEmpty() && pr.absolution.isEmpty() && pr.paid.isEmpty()) return;
+		if (pr.kindled.isEmpty() && pr.pledges.isEmpty() && pr.absolution.isEmpty() && pr.paid.isEmpty()) return;
 		boolean changed = false;
-		List<String> keys = new ArrayList<>(pr.binds.keySet());
-		for (String k : pr.pledges.keySet()) if (!keys.contains(k)) keys.add(k);
-		for (String k : keys) {
-			Model.Bind b = pr.binds.get(k);
-			Model.Pledge pl = pr.pledges.get(k);
-			if (pl != null && Rites.VIGIL.equals(pl.kind)) { changed |= vigil(p, pr, k, pl, b, now); continue; }
-			boolean bOpen = b != null && "open".equals(b.state), pOpen = pl != null && "open".equals(pl.state);
-			boolean bMissed = b != null && "missed".equals(b.state), pMissed = pl != null && "missed".equals(pl.state);
-			if (!bOpen && !pOpen && !bMissed && !pMissed) continue;
-			String sourceId = b != null ? b.source : pl.source;
-			String vowId = b != null ? b.vow : pl.vow;
-			VowSource src = Sources.get(sourceId);
+		// kindled candles: paid out the moment the source settles the vow (no need to visit anyone)
+		for (var e : pr.kindled.entrySet()) {
+			Model.Kindled k = e.getValue();
+			if ("broken".equals(k.state) && !k.granted) { changed |= brokenCandle(p, k, now); continue; }
+			if (!"open".equals(k.state)) continue;
+			VowSource src = Sources.get(k.source);
 			if (src == null) continue;
-			VowSource.Status st = src.status(p, vowId);
+			VowSource.Status st = src.status(p, k.vow);
 			switch (st.state()) {
-				case "kept" -> { if (bOpen || pOpen) { kept(p, pr, src, k, bOpen ? b : null, pOpen ? pl : null, st, now); changed = true; } }
-				case "missed" -> { if (bOpen || pOpen) { missed(p, pr, src, k, bOpen ? b : null, pOpen ? pl : null, st, now); changed = true; } }
+				case "kept" -> { keptCandle(p, pr, src, e.getKey(), k, st, now); changed = true; }
+				case "missed", "redeemed" -> { missedCandle(p, src, k, st, now); changed = true; }
+				case "gone" -> { goneCandle(p, k, now); changed = true; }
+				default -> { }
+			}
+		}
+		// pledges
+		for (var e : pr.pledges.entrySet()) {
+			String k = e.getKey();
+			Model.Pledge pl = e.getValue();
+			if (Rites.VIGIL.equals(pl.kind)) { changed |= vigil(p, pr, k, pl, now); continue; }
+			boolean open = "open".equals(pl.state), wasMissed = "missed".equals(pl.state);
+			if (!open && !wasMissed) continue;
+			VowSource src = Sources.get(pl.source);
+			if (src == null) continue;
+			VowSource.Status st = src.status(p, pl.vow);
+			switch (st.state()) {
+				case "kept" -> { if (open) { kept(p, pr, src, k, pl, st, now); changed = true; } }
+				case "missed" -> { if (open) { missed(p, pr, src, k, pl, st, now); changed = true; } }
 				case "redeemed" -> {
-					if (bOpen || pOpen) missed(p, pr, src, k, bOpen ? b : null, pOpen ? pl : null, st, now);
-					redeemed(p, pr, src, b, pl, now);
+					if (open) missed(p, pr, src, k, pl, st, now);
+					redeemed(p, pr, src, pl, now);
 					changed = true;
 				}
-				case "gone" -> { gone(p, b, pl); changed = true; }
+				case "gone" -> { gone(p, pl); changed = true; }
 				default -> { }
 			}
 			// items the figure holds after a miss (sources without a vault) are lost after the held time
-			if (pl != null && "missed".equals(pl.state) && pl.heldUntil > 0 && now > pl.heldUntil) { pl.state = "done"; changed = true; }
+			if ("missed".equals(pl.state) && pl.heldUntil > 0 && now > pl.heldUntil) { pl.state = "done"; changed = true; }
 		}
 		// Absolution: finished within 48 h -> the rest of that vow's Debt is lifted
 		for (var it = pr.absolution.entrySet().iterator(); it.hasNext(); ) {
@@ -111,7 +125,7 @@ public final class Upkeep {
 				changed = true;
 			} else if (now > e.getValue() || "gone".equals(st.state())) { it.remove(); changed = true; }
 		}
-		// un-ticked in the source after being kept: the rite bonus goes back too
+		// un-ticked in the source after being kept: the rite bonus goes back too (the candle keeps its new level)
 		for (var it = pr.paid.iterator(); it.hasNext(); ) {
 			Model.Paid pd = it.next();
 			if (now - pd.at > 14 * Days.DAY) { it.remove(); changed = true; continue; }
@@ -125,33 +139,132 @@ public final class Upkeep {
 				src.grant(p, g);
 				Server.note(p, L.f("Un-ticked: the rite bonus of %s Favor goes back", pd.favor), 0xFFC8B88A, "minecraft:gold_nugget");
 			}
-			Model.Bind b = pr.binds.get(pd.vow);
-			if (b != null && !b.closed) { b.state = "open"; }
 			it.remove();
 			changed = true;
 		}
 		// forget what's long settled (keeps the file small)
-		pr.binds.values().removeIf(b -> !"open".equals(b.state) && b.candle == null && now - b.settledAt > 3 * Days.DAY && (b.closed || !"kept".equals(b.state)));
+		pr.kindled.values().removeIf(k -> !"open".equals(k.state) && (k.granted || !"broken".equals(k.state)) && now - k.settledAt > 3 * Days.DAY);
 		pr.pledges.values().removeIf(pl -> !"open".equals(pl.state) && !"missed".equals(pl.state) && now - pl.settledAt > 3 * Days.DAY);
 		if (changed) { Store.dirty(p.getUUID()); Server.send(p); }
 	}
 
-	static void kept(ServerPlayer p, Model.PlayerRites pr, VowSource src, String k, Model.Bind b, Model.Pledge pl, VowSource.Status st, long now) {
+	// ------------------------------------------------------------------ kindled candles
+
+	static Model.CandleState candle(Model.Kindled k) { return CandleLedger.state(k.candle); }
+
+	static boolean onAltar(Model.CandleState cs) { return cs != null && cs.altar != null && !cs.lost; }
+
+	static void keptCandle(ServerPlayer p, Model.PlayerRites pr, VowSource src, String key, Model.Kindled k, VowSource.Status st, long now) {
+		Model.CandleState cs = candle(k);
+		int level = cs != null ? cs.level : k.level;
+		boolean altar = onAltar(cs);
+		Kindle.Result r = Kindle.kept(level, altar, k.power, k.typed, k.rain, st.reward());
+		List<String> chips = new ArrayList<>();
+		int candlePct = altar ? Kindle.power(level) : Kindle.power(level) / 2;
+		chips.add(L.f(altar ? "Candle %s on the Altar +%s%%" : "Candle %s, not on the Altar +%s%%", Kindle.roman(level), candlePct));
+		if (k.power > 0) chips.add(L.f("Litany lines +%s%%", k.power));
+		if (k.typed) chips.add(L.f("Spoken by heart +%s%%", 5));
+		if (k.rain) chips.add(L.f("Vow under the rain +%s%%", 20));
+		VowSource.Grant g = new VowSource.Grant();
+		g.headline = L.t("KINDLED VOW KEPT");
+		g.title = k.title;
+		g.grade = k.grade;
+		g.favor = r.favor;
+		g.chips = chips;
+		g.sub = altar ? L.f("The candle rises to level %s.", Kindle.roman(r.level)) : L.t("Burning on a Vow Altar, it would have paid twice the candle's share and grown a level.");
+		src.grant(p, g);
+		if (cs != null) { cs.level = r.level; cs.open = false; cs.changed = now; Store.worldDirty(); }
+		k.state = "kept";
+		k.granted = true;
+		k.settledAt = now;
+		Server.addDevotion(p, k.votary, altar ? Rites.devotionForKept(k.grade) : Rites.DEV_BIND);
+		if (r.favor > 0) pr.paid.add(new Model.Paid(key, src.id(), r.favor, now));
+		if (altar) altarMoment(p, cs, true);
+	}
+
+	static void missedCandle(ServerPlayer p, VowSource src, Model.Kindled k, VowSource.Status st, long now) {
+		Model.CandleState cs = candle(k);
+		int level = cs != null ? cs.level : k.level;
+		boolean altar = onAltar(cs);
+		Kindle.Result r = Kindle.missed(level, altar, st.penalty());
+		if (r.debt > 0) {
+			VowSource.Grant g = new VowSource.Grant();
+			g.good = false;
+			g.headline = L.t(altar ? "THE FLAME GOES OUT" : "THE CANDLE IS LOST");
+			g.title = k.title;
+			g.grade = k.grade;
+			g.debt = r.debt;
+			g.sub = altar ? L.f("It stays on the Altar, unlit, and falls to level %s.", Kindle.roman(r.level))
+				: L.t("It wasn't burning on a Vow Altar, so it crumbles to ash: double the candle's toll.");
+			src.grant(p, g);
+		} else {
+			Server.note(p, altar ? L.f("The flame of \"%s\" goes out: the candle falls to level %s", k.title, Kindle.roman(r.level)) : L.f("The candle of \"%s\" crumbles to ash", k.title), 0xFFEF7A68, "minecraft:gunpowder");
+		}
+		if (cs != null) { cs.level = Math.max(1, r.level); cs.lost = r.lost; cs.open = false; cs.changed = now; Store.worldDirty(); }
+		k.state = "missed";
+		k.granted = true;
+		k.settledAt = now;
+		if (altar) altarMoment(p, cs, false);
+	}
+
+	static void goneCandle(ServerPlayer p, Model.Kindled k, long now) {
+		Model.CandleState cs = candle(k);
+		if (cs != null) { cs.open = false; cs.changed = now; Store.worldDirty(); }
+		k.state = "gone";
+		k.granted = true;
+		k.settledAt = now;
+		Server.note(p, L.f("\"%s\" is gone: its candle is blank again", k.title), 0xFFC8B88A, "minecraft:paper");
+	}
+
+	static boolean brokenCandle(ServerPlayer p, Model.Kindled k, long now) {
+		VowSource src = Sources.get(k.source);
+		if (src == null) return false;
+		Kindle.Result r = Kindle.broken(k.level);
+		VowSource.Grant g = new VowSource.Grant();
+		g.good = false;
+		g.headline = L.t("THE VOW IS BROKEN");
+		g.title = k.title;
+		g.grade = k.grade;
+		g.debt = r.debt;
+		g.sub = L.f("Its candle (level %s) was broken off the Altar.", Kindle.roman(k.level));
+		src.grant(p, g);
+		k.granted = true;
+		k.settledAt = now;
+		return true;
+	}
+
+	/** the Altar answers when a candle on it is settled (if the player is near enough to see it) */
+	static void altarMoment(ServerPlayer p, Model.CandleState cs, boolean kept) {
+		if (cs == null || cs.altar == null) return;
+		ServerLevel level = Compat.levelById(p.level().getServer(), cs.altar.dim);
+		if (level == null) return;
+		double x = cs.altar.x + 0.5, y = cs.altar.y + 0.5, z = cs.altar.z + 0.5;
+		if (kept) {
+			Compat.particles(level, ParticleTypes.END_ROD, x, y + 0.3, z, 20, 0.2, 0.05);
+			Compat.particles(level, ParticleTypes.ENCHANT, x, y + 0.6, z, 40, 0.5, 0.6);
+			Compat.sound(level, x, y, z, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
+		} else {
+			Compat.particles(level, ParticleTypes.LARGE_SMOKE, x, y + 0.2, z, 16, 0.1, 0.01);
+			Compat.sound(level, x, y, z, SoundEvents.CANDLE_EXTINGUISH, 1f, 0.6f);
+		}
+	}
+
+	// ------------------------------------------------------------------ pledges
+
+	static void kept(ServerPlayer p, Model.PlayerRites pr, VowSource src, String k, Model.Pledge pl, VowSource.Status st, long now) {
 		long keptAt = st.doneAt() > 0 ? st.doneAt() : now;
-		Rites.Outcome o = Rites.kept(b, pl, st.reward(), keptAt);
-		String title = b != null ? b.title : pl.title;
-		int grade = b != null ? b.grade : pl.grade;
+		Rites.Outcome o = Rites.kept(pl, st.reward(), keptAt);
 		List<String> back = new ArrayList<>();
-		if (pl != null && o.itemsBack > 0) {
+		if (o.itemsBack > 0) {
 			Compat.give(p, pl.items, o.itemsBack);
 			for (String s : pl.items) { String[] a = Compat.split(s); int n = Integer.parseInt(a[1]) * o.itemsBack; back.add(n + " " + Rites.itemLabel(a[0], n)); }
 		}
-		if (pl != null && o.refundPaid) Compat.give(p, pl.paid, 1);
+		if (o.refundPaid) Compat.give(p, pl.paid, 1);
 		if (o.favor > 0 || o.cache != null || !back.isEmpty()) {
 			VowSource.Grant g = new VowSource.Grant();
-			g.headline = L.t(pl != null ? "PLEDGE KEPT" : "BOUND VOW KEPT");
-			g.title = title;
-			g.grade = grade;
+			g.headline = L.t("PLEDGE KEPT");
+			g.title = pl.title;
+			g.grade = pl.grade;
 			g.favor = o.favor;
 			g.chips = o.chipTexts();
 			g.cache = o.cache;
@@ -160,56 +273,54 @@ public final class Upkeep {
 			src.grant(p, g);
 		}
 		for (String n : o.notes) Server.note(p, n, 0xFFC8B88A, "vowkeeper_veiled:veiled_wax");
-		if (b != null) { b.state = "kept"; b.settledAt = now; Server.addDevotion(p, b.votary, Rites.devotionForKept(grade)); }
-		if (pl != null) { pl.state = "kept"; pl.settledAt = now; }
+		pl.state = "kept";
+		pl.settledAt = now;
+		Server.addDevotion(p, pl.votary, Rites.devotionForKept(pl.grade));
 		if (o.favor > 0) pr.paid.add(new Model.Paid(k, src.id(), o.favor, now));
 	}
 
-	static void missed(ServerPlayer p, Model.PlayerRites pr, VowSource src, String k, Model.Bind b, Model.Pledge pl, VowSource.Status st, long now) {
-		Rites.Outcome o = Rites.missed(b, pl, st.penalty());
-		String title = b != null ? b.title : pl.title;
+	static void missed(ServerPlayer p, Model.PlayerRites pr, VowSource src, String k, Model.Pledge pl, VowSource.Status st, long now) {
+		Rites.Outcome o = Rites.missed(pl, st.penalty());
 		if (o.extraDebt > 0) {
 			VowSource.Grant g = new VowSource.Grant();
 			g.good = false;
 			g.headline = L.t("THE OATH WEIGHS");
-			g.title = title;
+			g.title = pl.title;
 			g.debt = o.extraDebt;
 			g.sub = L.t("Your Weighted Oath: the penalty is a quarter heavier.");
 			src.grant(p, g);
 		}
-		if (pl != null && o.itemsToVault) {
-			pl.vaultId = src.toVault(p, pl.vow, title, Compat.stacks(pl.items));
+		if (o.itemsToVault) {
+			pl.vaultId = src.toVault(p, pl.vow, pl.title, Compat.stacks(pl.items));
 			if (pl.vaultId == null) pl.heldUntil = now + Store.cfg.heldHours * Days.HOUR;
-			Server.note(p, L.f("Your pledge on \"%s\" is forfeit: finish it late or pay the ransom", title), 0xFFEF7A68, "minecraft:ender_eye");
+			Server.note(p, L.f("Your pledge on \"%s\" is forfeit: finish it late or pay the ransom", pl.title), 0xFFEF7A68, "minecraft:ender_eye");
 		}
 		for (String n : o.notes) Server.note(p, n, 0xFFC8B88A, "minecraft:gunpowder");
-		if (b != null) { b.state = "missed"; b.settledAt = now; }
-		if (pl != null) { pl.state = "missed"; pl.settledAt = now; }
+		pl.state = "missed";
+		pl.settledAt = now;
 	}
 
-	static void redeemed(ServerPlayer p, Model.PlayerRites pr, VowSource src, Model.Bind b, Model.Pledge pl, long now) {
-		if (pl != null && "missed".equals(pl.state)) {
-			if (pl.vaultId != null) src.fromVault(p, pl.vaultId);
-			else if (pl.heldUntil > now) Compat.give(p, pl.items, 1);
-			pl.state = "redeemed";
-			pl.settledAt = now;
-			Server.note(p, "Finished late: your pledged items came back", 0xFF6FB0FF, "minecraft:recovery_compass");
-		}
-		if (b != null && "missed".equals(b.state)) { b.state = "redeemed"; b.settledAt = now; }
+	static void redeemed(ServerPlayer p, Model.PlayerRites pr, VowSource src, Model.Pledge pl, long now) {
+		if (!"missed".equals(pl.state)) return;
+		if (pl.vaultId != null) src.fromVault(p, pl.vaultId);
+		else if (pl.heldUntil > now) Compat.give(p, pl.items, 1);
+		pl.state = "redeemed";
+		pl.settledAt = now;
+		Server.note(p, "Finished late: your pledged items came back", 0xFF6FB0FF, "minecraft:recovery_compass");
 	}
 
-	static void gone(ServerPlayer p, Model.Bind b, Model.Pledge pl) {
+	static void gone(ServerPlayer p, Model.Pledge pl) {
 		long now = System.currentTimeMillis();
-		if (pl != null && "open".equals(pl.state)) {
+		if ("open".equals(pl.state)) {
 			Compat.give(p, pl.items, 1);
 			Compat.give(p, pl.paid, 1);
 			Server.note(p, L.f("\"%s\" is gone: your pledge came back", pl.title), 0xFFC8B88A, "minecraft:paper");
 		}
-		if (pl != null) { pl.state = "gone"; pl.settledAt = now; }
-		if (b != null) { b.state = "gone"; b.settledAt = now; Candles.remove(p.level().getServer(), b); }
+		pl.state = "gone";
+		pl.settledAt = now;
 	}
 
-	static boolean vigil(ServerPlayer p, Model.PlayerRites pr, String k, Model.Pledge pl, Model.Bind b, long now) {
+	static boolean vigil(ServerPlayer p, Model.PlayerRites pr, String k, Model.Pledge pl, long now) {
 		if (!"open".equals(pl.state)) return false;
 		if (Days.between(pl.startDay, Server.today()) < Rites.VIGIL_DAYS) return false;
 		VowSource src = Sources.get(pl.source);
@@ -242,20 +353,18 @@ public final class Upkeep {
 		}
 		pl.state = o.itemsToVault ? "missed" : "kept";
 		pl.settledAt = now;
-		if (b != null && "open".equals(b.state)) { b.state = o.itemsToVault ? "missed" : "kept"; b.settledAt = now; }
 		return true;
 	}
 
-	// ------------------------------------------------------------------ candles
+	// ------------------------------------------------------------------ candles in inventories
 
+	/** brings the candles a player carries in line with the book, and forgets very old, never-seen records */
 	static void candles(MinecraftServer server, ServerPlayer p, Model.PlayerRites pr, long now) {
-		boolean changed = false;
-		for (Model.Bind b : pr.binds.values()) {
-			if (b.candle == null) continue;
-			changed |= Candles.sync(server, b, now);
-			Candles.flames(server, b, now);
+		CandleLedger.syncInventory(p);
+		if (ticks % 6000 == 0) {
+			boolean removed = Store.world().candles.values().removeIf(cs -> !cs.open && now - cs.changed > 60 * Days.DAY);
+			if (removed) Store.worldDirty();
 		}
-		if (changed) Store.dirty(p.getUUID());
 	}
 
 	// ------------------------------------------------------------------ the Pilgrim

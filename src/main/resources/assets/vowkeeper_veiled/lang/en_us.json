@@ -5,7 +5,11 @@
   "entity.vowkeeper_veiled.pilgrim": "Hooded Pilgrim",
   "entity.vowkeeper_veiled.villager.votary": "Votary",
   "entity.minecraft.villager.vowkeeper_veiled.votary": "Votary",
-  "item.vowkeeper_veiled.vow_candle.tip": "Burns for a Weighted Oath or an Absolution.",
+  "item.vowkeeper_veiled.vow_candle.tip": "Kindle a vow into it at one of the Veiled. Blank candles also pay for a Weighted Oath or an Absolution.",
   "item.vowkeeper_veiled.veiled_wax.tip": "Seals: Ember of Haste, Twin Seal, Echo Seal, Omen.",
-  "item.vowkeeper_veiled.litany_scroll.tip": "Use it to hear your Litany. Change it at a Votary or the Pilgrim."
+  "item.vowkeeper_veiled.litany_scroll.tip": "Use it to hear your Litany. Change it at a Votary or the Pilgrim.",
+  "item.vowkeeper_veiled.vow_candle.leveled": "Vow Candle %s",
+  "item.vowkeeper_veiled.vow_candle.kindled": "Kindled Vow Candle %s",
+  "block.vowkeeper_veiled.vow_candle": "Vow Candle",
+  "config.jade.plugin_vowkeeper_veiled.vow_candle": "Vow Candles"
 }

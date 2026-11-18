@@ -16,6 +16,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import net.veiled.Net;
 import net.veiled.core.Days;
+import net.veiled.core.Kindle;
 import net.veiled.core.L;
 import net.veiled.core.Litany;
 import net.veiled.core.Model;
@@ -43,7 +44,7 @@ public class RiteScreen extends Screen {
 	int px, py, pw, ph;
 
 	String tab = "rites";
-	String rite = Rites.BIND;
+	String rite = Rites.KINDLE;
 	/** the selected vow: "source|id" */
 	String selVow;
 	String offerItem;
@@ -55,8 +56,6 @@ public class RiteScreen extends Screen {
 	float chant;
 	boolean holdMouse, holdKey;
 	int chantBx, chantBy, chantBw;
-	/** the kept vow whose closing words are being spoken (or null) */
-	String closingKey;
 	String makeTitle = "";
 	int makeGrade = 2, makeDeadline = 0;
 	/**
@@ -162,19 +161,19 @@ public class RiteScreen extends Screen {
 				if (d.id().equals(Rites.MAKE) && !view.canCreate) continue;
 				boolean locked = view.level < d.rank();
 				String flow = switch (d.id()) {
-					case Rites.BIND -> "bind";
+					case Rites.KINDLE -> "kindle";
 					case Rites.MAKE -> "make";
 					case Rites.ABSOLUTION, Rites.OMEN -> "rite";
 					default -> "pledge";
 				};
 				String sub = locked ? L.f("unlocks at %s", Rites.title(d.rank()))
-					: d.id().equals(Rites.BIND) ? binds
+					: d.id().equals(Rites.KINDLE) ? binds
 					: !shortCost(d.id()).isEmpty() ? shortCost(d.id())
 					: d.id().equals(Rites.VOTIVE) || d.id().equals(Rites.VIGIL) ? "an offering" : "";
 				out.add(new Entry(d.id(), d.label(), sub, locked, flow, d.blurb(), false));
 			}
 		} else {
-			out.add(new Entry(Rites.BIND, L.t("Binding"), binds, false, "bind", Rites.VOTARY_RITES.get(0).blurb(), false));
+			out.add(new Entry(Rites.KINDLE, L.t("Kindling"), binds, false, "kindle", Rites.VOTARY_RITES.get(0).blurb(), false));
 			for (String o : view.offers) {
 				Rites.PilgrimRite r = Rites.pilgrimRite(o);
 				if (r == null) continue;
@@ -301,13 +300,13 @@ public class RiteScreen extends Screen {
 		if (!pilgrim() && view.nextAt > 0) {
 			int prev = Rites.DEVOTION[view.level - 1];
 			g.bar(tx, y + 25, 150, 4, (view.devotion - prev) / (double) Math.max(1, view.nextAt - prev), GOLD, 0xFF120C14);
-			ui.tip(tx, y + 23, 150, 8, "Devotion", "Grows with every rite done with this Votary: binding 1, closing words 1, a kept vow 3 (hard 5, epic 7), a kept Vigil 5.");
+			ui.tip(tx, y + 23, 150, 8, "Devotion", "Grows with every rite done with this Votary: kindling 1, a vow kept on the Altar 3 (hard 5, epic 7), kept elsewhere 1, a kept pledge 3, a kept Vigil 5.");
 		}
 		// right side: binds, Debt
 		int rx = px + pw - 8;
-		String b = view.bindsLeft < 0 ? L.t("Binds: no limit") : L.f("Binds left: %s", view.bindsLeft);
+		String b = view.bindsLeft < 0 ? L.t("Kindling: no limit") : L.f("Kindlings left: %s", view.bindsLeft);
 		g.textRight(b, rx, y + 2, PARCH, false);
-		ui.tip(rx - g.width(b), y, g.width(b), 10, "Bindings", pilgrim() ? "The Pilgrim lets you bind 3 vows per visit." : "Acolyte 2 a day, Cantor 3, Celebrant 4, Hierophant 5, Oracle no limit.");
+		ui.tip(rx - g.width(b), y, g.width(b), 10, "Kindling", pilgrim() ? "The Pilgrim kindles 3 vows per visit." : "Acolyte 2 a day, Cantor 3, Celebrant 4, Hierophant 5, Oracle no limit.");
 		if (view.debt > 0) g.textRight(L.f("Debt %s", view.debt), rx, y + 13, RED, false);
 		if (pilgrim()) {
 			int bw = 66;
@@ -332,7 +331,7 @@ public class RiteScreen extends Screen {
 
 	void tabs(Gfx g) {
 		int x = px + 8, y = py + 36;
-		String[][] t = {{"rites", "Rites", "Bind vows and seal pledges"}, {"wares", "Wares", "Candles, wax and scrolls for emeralds"}, {"litany", "Litany", "Choose the lines of your mantra"}};
+		String[][] t = {{"rites", "Rites", "Kindle vows and seal pledges"}, {"wares", "Wares", "Candles, wax and scrolls for emeralds"}, {"litany", "Litany", "Choose the lines of your mantra"}};
 		for (String[] tt : t) {
 			int w = g.width(tt[1]) + 14;
 			boolean on = tab.equals(tt[0]);
@@ -353,13 +352,13 @@ public class RiteScreen extends Screen {
 		int rw = 134, rx = px + pw - 6 - rw;
 		int mx = lx + lw + 6, mw = rx - 6 - mx;
 		if (!view.sources) {
-			g.wrapText("No vows to bind here. Install Vowkeeper (Super Productivity) or the stand-alone vow mod, and the figures will take your vows. Their wares still work.", mx, top + 10, mw, DIM, false);
+			g.wrapText("No vows to kindle here. Install Vowkeeper (Super Productivity) or the stand-alone vow mod, and the figures will take your vows. Their wares still work.", mx, top + 10, mw, DIM, false);
 		}
 		// left: rites
 		int y = top;
 		for (Entry e : entries()) {
 			boolean sel = e.id.equals(rite);
-			boolean hov = ui.region(lx, y, lw, 21, () -> { if (!rite.equals(e.id)) { rite = e.id; resetChant(); offerItem = null; target = null; closingKey = null; } Sfx.play("click", 0.4f, 1.1f); },
+			boolean hov = ui.region(lx, y, lw, 21, () -> { if (!rite.equals(e.id)) { rite = e.id; resetChant(); offerItem = null; target = null; } Sfx.play("click", 0.4f, 1.1f); },
 				null, e.label, e.tip, e.locked ? (e.used ? "He does each rite once a visit." : L.f("Locked: the Votary %s.", e.sub)) : e.sub.isEmpty() ? "" : L.f("Costs / needs: %s", e.sub));
 			g.rect(lx, y, lw, 21, sel ? accent() : 0xFF2E2230);
 			g.rect(lx + 1, y + 1, lw - 2, 19, sel ? 0xFF33233A : hov ? 0xFF2A1E2C : panel());
@@ -376,23 +375,6 @@ public class RiteScreen extends Screen {
 		if (e == null) return;
 		int x = mx + 6, w = mw - 12;
 		y = top + 5;
-		// closing words waiting
-		if (!view.closings.isEmpty()) {
-			var first = view.closings.entrySet().iterator().next();
-			boolean on = first.getKey().equals(closingKey);
-			g.rect(x, y, w, 13, on ? 0xFF3A3020 : 0xFF241C18);
-			g.text(g.fit((view.closings.size() > 1 ? L.f("Closing words (%s): %s", view.closings.size(), first.getValue()) : L.f("Closing words: %s", first.getValue())), w - 48), x + 3, y + 3, GREEN, false);
-			ui.button(g, x + w - 42, y, 42, on ? "Back" : "Speak", true, () -> { closingKey = first.getKey().equals(closingKey) ? null : first.getKey(); resetChant(); },
-				"The closing words", "A kept vow's candle still stands. Speak the closing words to put it out (+1 Devotion).");
-			y += 16;
-		}
-		if (closingKey != null && view.closings.containsKey(closingKey)) {
-			String text = Litany.closingWords(view.closing, view.closings.get(closingKey));
-			mantraBox(g, x, bottom - 62, w, text, null, dt, false);
-			g.wrapText("Its candle is an unlit stub on the Altar. Say the closing words and it is put out for good.", x, y + 4, w, DIM, false);
-			return;
-		}
-		closingKey = null;
 		g.text(g.fit(L.f("THE RITE TABLE  -  %s", e.label.toUpperCase()), w), x, y, DIM, false);
 		y += 11;
 		for (String line : g.wrap(e.tip, w)) {
@@ -402,7 +384,7 @@ public class RiteScreen extends Screen {
 		}
 		y += 3;
 		switch (e.flow) {
-			case "bind", "pledge" -> table(g, e, x, y, w, bottom, dt);
+			case "kindle", "pledge" -> table(g, e, x, y, w, bottom, dt);
 			case "make" -> makeTable(g, e, x, y, w, bottom, dt);
 			default -> riteTable(g, e, x, y, w, bottom);
 		}
@@ -451,7 +433,7 @@ public class RiteScreen extends Screen {
 					tip.add(v.grade > 0 ? L.f("Difficulty %s of 5", v.grade) : L.t("No difficulty yet"));
 					if (v.deadline != null) tip.add(L.f("Deadline in %s", Days.span(v.deadline - now())));
 					if (v.reward > 0) tip.add(v.penalty > 0 ? L.f("Pays %s Favor, a miss costs %s Debt", v.reward, v.penalty) : L.f("Pays %s Favor", v.reward));
-					if (v.bound) tip.add("Bound: its candle burns on the Altar");
+					if (v.bound) tip.add("Kindled: a Vow Candle carries it");
 					if (v.pledged) tip.add("Carries a pledge");
 					if (!fits) tip.add(v.habit ? "Habits take only a Vigil." : "A Vigil is kept over a habit.");
 					boolean hov = ui.region(x + 1, yy, w - 2, rowH, () -> { selVow = k; resetChant(); offerItem = null; Sfx.play("click", 0.4f, 1.2f); }, null, tip.toArray(new String[0]));
@@ -476,7 +458,7 @@ public class RiteScreen extends Screen {
 	Model.PlayerRites mirror() {
 		Model.PlayerRites pr = new Model.PlayerRites();
 		for (String k : view.pledges.keySet()) pr.pledges.put(k, view.pledges.get(k));
-		for (String k : view.binds.keySet()) pr.binds.put(k, view.binds.get(k));
+		for (String k : view.kindled.keySet()) pr.kindled.put(k, view.kindled.get(k));
 		pr.twinDay = view.twinDay;
 		pr.echoWeek = view.echoWeek;
 		return pr;
@@ -500,7 +482,7 @@ public class RiteScreen extends Screen {
 	void table(Gfx g, Entry e, int x, int y, int w, int bottom, float dt) {
 		Model.Vow v = selected();
 		if (v != null && v.habit != wantsHabit()) v = null;
-		boolean bind = e.flow.equals("bind");
+		boolean kindle = e.flow.equals("kindle");
 		// the vow card
 		if (v == null) {
 			g.rect(x, y, w, 30, 0xFF3A3028);
@@ -528,8 +510,21 @@ public class RiteScreen extends Screen {
 		}
 		y += 34;
 		String kind = e.id;
+		// the candle in hand
+		if (kindle) {
+			int lv = view.heldLevel;
+			g.rect(x, y, w, 13, lv > 0 && !view.heldKindled ? 0xFF2C2418 : 0xFF2A1A1A);
+			g.item("vowkeeper_veiled:vow_candle", x + 1, y - 2);
+			String c = lv <= 0 ? L.t("Hold a Vow Candle in your hand to kindle a vow.")
+				: view.heldKindled ? L.t("This candle already carries a vow.")
+				: (view.heldName != null ? L.f("\"%s\"  -  level %s, power +%s %%", view.heldName, Kindle.roman(lv), Kindle.power(lv))
+					: L.f("Vow Candle %s  -  power +%s %%", Kindle.roman(lv), Kindle.power(lv)));
+			g.text(g.fit(c, w - 22), x + 19, y + 3, lv > 0 && !view.heldKindled ? GOLD : RED, false);
+			ui.tip(x, y, w, 13, "The candle in your hand", "Kindling speaks the vow into this candle. Close the screen to take a different one: renamed and higher-level candles are kept apart.");
+			y += 16;
+		}
 		// the offering
-		if (!bind && v != null && (kind.equals(Rites.VOTIVE) || kind.equals(Rites.VIGIL) || kind.equals(Rites.TWIN))) {
+		if (!kindle && v != null && (kind.equals(Rites.VOTIVE) || kind.equals(Rites.VIGIL) || kind.equals(Rites.TWIN))) {
 			int tier = Rites.tier(v.weight);
 			List<Rites.Offer> opts = kind.equals(Rites.TWIN) ? Rites.twinCaps(tier) : Rites.votiveOptions(tier);
 			g.text(kind.equals(Rites.TWIN) ? "Seal (up to):" : "It asks for:", x, y + 5, DIM, false);
@@ -572,9 +567,10 @@ public class RiteScreen extends Screen {
 		}
 		// what keeping and breaking do
 		if (v != null && v.grade > 0) {
-			boolean already = view.binds.containsKey(v.source + "|" + v.id);
 			int limit = bottom - 76;
-			for (String line : Rites.preview(bind ? Rites.BIND : kind, v, offerItem, offerCount, typing, already, Litany.power(view.opening, view.closing))) {
+			List<String> lines = kindle ? Rites.kindlePreview(v, Math.max(1, view.heldLevel), Litany.power(view.opening, view.closing), typing, false)
+				: Rites.preview(kind, v, offerItem, offerCount, typing, true, 0, 1);
+			for (String line : lines) {
 				boolean good = line.startsWith("+");
 				String body = line.substring(2);
 				if (body.startsWith("Nothing more")) body = "No extra loss if broken";
@@ -604,7 +600,7 @@ public class RiteScreen extends Screen {
 		if (e.locked) return e.used ? "He does each rite once a visit." : L.f("The Votary %s.", e.sub);
 		if (v == null) return null;
 		Model.PlayerRites pr = mirror();
-		if (e.flow.equals("bind")) return Rites.checkBind(v, pr, view.bindsLeft < 0 ? 99 : view.bindsLeft);
+		if (e.flow.equals("kindle")) return Rites.checkKindle(v, pr, view.bindsLeft < 0 ? 99 : view.bindsLeft, view.heldLevel, view.heldKindled);
 		boolean fresh = !"vowkeeper".equals(v.source) || view.fresh;
 		String why = Rites.check(e.id, v, view.level, now(), fresh, pr, view.today, view.week);
 		if (why != null) return why;
@@ -740,11 +736,11 @@ public class RiteScreen extends Screen {
 	void mantraBox(Gfx g, int x, int y, int w, String text, String why, float dt, boolean allowTyping) {
 		int tier = Math.max(Litany.tier(view.opening), Litany.tier(view.closing));
 		int power = Litany.power(view.opening, view.closing);
-		int glow = closingKey != null ? accent() : TIER_COL[tier] == 0 ? accent() : TIER_COL[tier];
+		int glow = TIER_COL[tier] == 0 ? accent() : TIER_COL[tier];
 		g.rect(x, y, w, 58, 0xFF140E16);
 		g.outline(x, y, w, 58, tier >= 3 ? Gfx.withAlpha(glow & 0xFFFFFF, 150) : 0xFF3A2A3C);
 		// one line above the box, used by exactly one message at a time (so nothing overlaps)
-		String note = why != null ? why : closingKey != null ? null : power > 0 ? L.f("%s lines: +%s %% on top of the binding", Litany.tierName(tier), power) : null;
+		String note = why != null ? why : power > 0 ? L.f("%s lines: +%s %% on top of the candle", Litany.tierName(tier), power) : null;
 		if (note != null) {
 			g.rect(x, y - 11, w, 10, 0xFF1A1420);
 			g.text(g.fit(note, w - 4), x + 2, y - 10, why != null ? RED : glow, false);
@@ -848,15 +844,11 @@ public class RiteScreen extends Screen {
 	void fire(boolean typedIt) {
 		Entry e = current();
 		Model.Vow v = selected();
-		if (closingKey != null) {
-			send("closewords", closingKey, 0);
-			Sfx.play("snuff", 0.9f, 1f);
-			closingKey = null;
-		} else if (e != null) {
+		if (e != null) {
 			Net.RiteArgs a = new Net.RiteArgs();
 			a.kind = e.id; a.typed = typedIt;
 			switch (e.flow) {
-				case "bind" -> { if (v == null) { resetChant(); return; } a.vow = v.id; a.source = v.source; send("bind", GSON.toJson(a), 0); }
+				case "kindle" -> { if (v == null) { resetChant(); return; } a.vow = v.id; a.source = v.source; send("kindle", GSON.toJson(a), 0); }
 				case "pledge" -> {
 					if (v == null) { resetChant(); return; }
 					a.vow = v.id; a.source = v.source; a.item = offerItem; a.count = offerCount; a.ember = ember;
@@ -925,7 +917,7 @@ public class RiteScreen extends Screen {
 			boolean sel = en.getKey().equals(cur);
 			int tier = Litany.tier(en.getKey()), bonus = Litany.bonus(en.getKey());
 			int tcol = TIER_COL[tier] == 0 ? PARCH : TIER_COL[tier];
-			String rank = bonus > 0 ? L.f("%s line: +%s %% on a kept, bound vow", Litany.tierName(tier), bonus) : L.f("%s line: no extra bonus", Litany.tierName(tier));
+			String rank = bonus > 0 ? L.f("%s line: +%s %% on a kept, kindled vow", Litany.tierName(tier), bonus) : L.f("%s line: no extra bonus", Litany.tierName(tier));
 			int cx = x + col * (cw + 6), cy = y + row * 11;
 			boolean hov = ui.region(cx, cy, cw, 11, owned ? () -> { send("litany", en.getKey(), 0); Sfx.play("page", 0.5f, 1.1f); } : null, null,
 				owned ? en.getValue() : "Not known yet", rank,
@@ -940,7 +932,7 @@ public class RiteScreen extends Screen {
 		y += 12 * 11 + 6;
 		int power = Litany.power(view.opening, view.closing);
 		g.text("YOUR MANTRA", x, y, DIM, false);
-		g.textRight(L.f("Binding bonus: +%s %%  (10 + %s from your lines)", 10 + power, power), x + w, y, power > 0 ? GOLD : DIM, false);
+		g.textRight(L.f("Your lines add +%s %% to every kindled vow", power), x + w, y, power > 0 ? GOLD : DIM, false);
 		y += 11;
 		List<String> lines = g.wrap(Litany.mantra(view.opening, view.closing, L.t("your vow"), 3, L.t("before tomorrow's dusk")), w);
 		for (int i = 0; i < lines.size() && y + 9 <= py + ph - 4; i++) { g.text(lines.get(i), x, y, accent(), false); y += 9; }

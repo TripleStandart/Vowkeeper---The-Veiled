@@ -62,6 +62,9 @@ public final class Content {
 	}
 
 	public static Item VOW_CANDLE, VEILED_WAX, LITANY_SCROLL;
+	public static net.minecraft.core.component.DataComponentType<CandleData> CANDLE_DATA;
+	public static VowCandleBlock VOW_CANDLE_BLOCK;
+	public static net.minecraft.world.level.block.entity.BlockEntityType<VowCandleBlockEntity> CANDLE_BE;
 	public static EntityType<Pilgrim> PILGRIM;
 
 	public static final ResourceKey<VillagerProfession> VOTARY_KEY = ResourceKey.create(Registries.VILLAGER_PROFESSION, Compat.id("votary"));
@@ -77,7 +80,15 @@ public final class Content {
 	}
 
 	public static void register(List<String> altarBlocks) {
-		VOW_CANDLE = item("vow_candle", new Item.Properties().stacksTo(16), p -> new TipItem(p, "item.vowkeeper_veiled.vow_candle.tip"));
+		CANDLE_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Compat.id("candle"),
+			net.minecraft.core.component.DataComponentType.<CandleData>builder().persistent(CandleData.CODEC).networkSynchronized(CandleData.STREAM_CODEC).cacheEncoding().build());
+		ResourceKey<net.minecraft.world.level.block.Block> bk = ResourceKey.create(Registries.BLOCK, Compat.id("vow_candle"));
+		VOW_CANDLE_BLOCK = Registry.register(BuiltInRegistries.BLOCK, bk, new VowCandleBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+			.setId(bk).noOcclusion().instabreak().sound(net.minecraft.world.level.block.SoundType.CANDLE)
+			.lightLevel(st -> st.getValue(VowCandleBlock.LIT) ? (st.getValue(VowCandleBlock.ON_ALTAR) ? 12 : 3 + 2 * st.getValue(VowCandleBlock.CANDLES)) : 0)));
+		CANDLE_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Compat.id("vow_candle"),
+			net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(VowCandleBlockEntity::new, VOW_CANDLE_BLOCK).build());
+		VOW_CANDLE = item("vow_candle", new Item.Properties().stacksTo(16).component(CANDLE_DATA, CandleData.BLANK), VowCandleItem::new);
 		VEILED_WAX = item("veiled_wax", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), p -> new TipItem(p, "item.vowkeeper_veiled.veiled_wax.tip"));
 		LITANY_SCROLL = item("litany_scroll", new Item.Properties().stacksTo(1), ScrollItem::new);
 
