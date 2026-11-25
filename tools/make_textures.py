@@ -331,9 +331,7 @@ for _f in range(_frames):
             if _d > 1:
                 continue
             _core = 1 - _d
-            _b = 0.55 + 0.45 * _core * (1 - _t * 0.6)
-            if _t < 0.12:
-                _b *= 0.75
+            _b = 0.86 + 0.14 * _core
             _v = int(255 * min(1, _b))
             _a = int(255 * min(1, 0.55 + 0.6 * _core)) if _t < 0.92 else int(160 * _core)
             _fimg.putpixel((_x, 16 * _f + _y), (_v, _v, _v, max(0, min(255, _a))))

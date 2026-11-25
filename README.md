@@ -1,4 +1,4 @@
-# Vowkeeper: The Veiled 0.3.3 (Minecraft Java 26.3, Fabric)
+# Vowkeeper: The Veiled 0.3.4 (Minecraft Java 26.3, Fabric)
 
 **Download:** the jar is on the [Releases](../../releases) page. Install it next to Vowkeeper and Fabric API.
 
@@ -90,6 +90,20 @@ your vows on the right, and tabs for **Wares** (emeralds) and your **Litany**.
   takes the rite bonus back; a deleted vow gives its pledge back.
 
 Rewards from rites appear as reveals in the Vowbook (chips like "Candle III on the Altar +25%"), exactly like Vowkeeper's own.
+
+## Candle light and colored-light mods
+
+A burning Vow Candle has a real, animated flame in its model, drawn at full brightness and coloured by its vow (white,
+yellow, orange, soul blue, violet; warm gold when ungraded). It gives light: 7 for one burning candle, 3 more for each
+other one (up to 15), and 12 on a Vow Altar. Minecraft's light itself has no colour, so the block tells colored-light
+mods and shader packs which colour to use:
+
+- **Block state:** `vowkeeper_veiled:vow_candle[flame=blue]` (values `none`, `ivory`, `white`, `yellow`, `orange`,
+  `blue`, `violet`; the flame of the hardest vow burning in that block). Any mod or shader pack that maps block
+  states to light colours can use it. In a shader pack's `block.properties`, add e.g.
+  `vowkeeper_veiled:vow_candle:flame=blue` to the line the pack uses for soul lanterns.
+- **Data file:** `assets/vowkeeper_veiled/light_colors.json` lists the colour (hex) of every `flame` value.
+- **Java:** `net.veiled.api.CandleLight.rgb(state)` and `.level(state)`.
 
 ## Editing the words and numbers
 
