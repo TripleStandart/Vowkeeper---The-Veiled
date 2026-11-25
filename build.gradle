@@ -33,6 +33,17 @@ loom {
 	}
 }
 
+// automated in-game test (gradlew runClientGameTest): src/gametest walks the Vow Candle through a real game
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "vowkeeper_veiled_test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 // Vowkeeper's jar, built from deps/vowkeeper. The Veiled compiles against it and the test game (gradlew runClient)
 // loads it; it is not packed into The Veiled's jar. Players install both jars side by side.
 def vowkeeperJar = files(project(':vowkeeper').tasks.named('jar'))

@@ -1,0 +1,44 @@
+# Starts the real game on a virtual screen and walks a Vow Candle through everything a player does
+# (src/gametest). A crash fails this run; screenshots, the log and any crash report are kept as an artifact.
+name: In-game test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  client-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Virtual screen and software graphics
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 libgles2
+
+      - name: Run the in-game test
+        env:
+          CI: 'true'
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runClientGameTest --stacktrace
+
+      - name: Keep screenshots, log and crash reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: in-game-test
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/
+            build/run/clientGameTest/crash-reports/
+            run/screenshots/
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: warn
