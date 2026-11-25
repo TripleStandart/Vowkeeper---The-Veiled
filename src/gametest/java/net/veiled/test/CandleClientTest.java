@@ -60,7 +60,7 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.getInput().pressKey(options -> options.keyUse);
 			ctx.waitTicks(40);
-			String screen = ctx.computeOnClient(mc -> mc.screen == null ? "none" : mc.screen.getClass().getName());
+			String screen = ctx.computeOnClient(mc -> screenOf(mc) == null ? "none" : screenOf(mc).getClass().getName());
 			step("screen after right-click: " + screen);
 			if (!screen.endsWith("RiteScreen")) {
 				step("right-click didn't open it; opening directly");
@@ -74,12 +74,12 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.takeScreenshot("1-rite-screen");
 
 			step("2: pick the hard vow on the screen and hold Space to chant");
-			ctx.runOnClient(mc -> set(mc.screen, "selVow", "testvows|v4"));
+			ctx.runOnClient(mc -> set(screenOf(mc), "selVow", "testvows|v4"));
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("2a-vow-picked");
-			ctx.runOnClient(mc -> set(mc.screen, "holdKey", true));
+			ctx.runOnClient(mc -> set(screenOf(mc), "holdKey", true));
 			ctx.waitTicks(20 * 12);
-			ctx.runOnClient(mc -> set(mc.screen, "holdKey", false));
+			ctx.runOnClient(mc -> set(screenOf(mc), "holdKey", false));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("2b-after-chant");
 
@@ -158,6 +158,19 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.takeScreenshot("8-vesper");
 			step("done");
 		}
+	}
+
+	/** the screen that's open (26.3 keeps it on mc.gui; found by type so a renamed accessor doesn't matter) */
+	static Object screenOf(net.minecraft.client.Minecraft mc) {
+		Object gui = mc.gui;
+		try {
+			for (var m : gui.getClass().getMethods())
+				if (m.getParameterCount() == 0 && net.minecraft.client.gui.screens.Screen.class.isAssignableFrom(m.getReturnType())) return m.invoke(gui);
+			for (Class<?> c = gui.getClass(); c != null; c = c.getSuperclass())
+				for (var f : c.getDeclaredFields())
+					if (net.minecraft.client.gui.screens.Screen.class.isAssignableFrom(f.getType())) { f.setAccessible(true); return f.get(gui); }
+		} catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+		return null;
 	}
 
 	/** sets a field of the rite screen (they're package-private) */
