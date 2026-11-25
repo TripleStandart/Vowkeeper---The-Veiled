@@ -216,6 +216,7 @@ public class CandleClientTest implements FabricClientGameTest {
 				var st = p.level().getBlockState(spot.above());
 				step("cluster state: " + st);
 			});
+			ctx.waitTicks(40); // let the screen's refreshes arrive before closing it
 			ctx.setScreen(() -> null);
 			ctx.waitTicks(20);
 			aimAt(sp, 1, 0, -2);
