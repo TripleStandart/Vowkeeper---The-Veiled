@@ -56,7 +56,9 @@ public class CandleClientTest implements FabricClientGameTest {
 				level.addFreshEntity(v);
 			});
 			ctx.waitTicks(20);
-			sp.getServer().runCommand("tp @p ~ ~ ~ facing entity @e[type=minecraft:villager,limit=1] eyes");
+			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=minecraft:villager,limit=1,sort=nearest] eyes");
+			ctx.waitTicks(5);
+			step("crosshair: " + ctx.computeOnClient(mc -> String.valueOf(mc.hitResult == null ? "none" : mc.hitResult.getType())));
 			ctx.waitTicks(20);
 			ctx.getInput().pressKey(options -> options.keyUse);
 			ctx.waitTicks(40);
@@ -156,6 +158,39 @@ public class CandleClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("veiled vesper 5");
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("8-vesper");
+
+			step("9: in German, with the Pilgrim: right-click him holding a candle, chant");
+			net.veiled.core.L.forced = "de_de";
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 3));
+			});
+			sp.getServer().runCommand("veiled pilgrim");
+			ctx.waitTicks(40);
+			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] eyes");
+			sp.getServer().runCommand("execute as @p at @s run tp @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] ^ ^ ^2");
+			ctx.waitTicks(10);
+			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] eyes");
+			ctx.waitTicks(5);
+			step("crosshair: " + ctx.computeOnClient(mc -> String.valueOf(mc.hitResult == null ? "none" : mc.hitResult.getType())));
+			ctx.getInput().pressKey(options -> options.keyUse);
+			ctx.waitTicks(40);
+			String ps = ctx.computeOnClient(mc -> screenOf(mc) == null ? "none" : screenOf(mc).getClass().getName());
+			step("screen after right-clicking the Pilgrim: " + ps);
+			ctx.takeScreenshot("9a-pilgrim-screen");
+			if (ps.endsWith("RiteScreen")) {
+				ctx.runOnClient(mc -> set(screenOf(mc), "selVow", "testvows|v3"));
+				ctx.waitTicks(10);
+				ctx.runOnClient(mc -> set(screenOf(mc), "holdKey", true));
+				ctx.waitTicks(20 * 12);
+				ctx.runOnClient(mc -> set(screenOf(mc), "holdKey", false));
+				ctx.waitTicks(40);
+				ctx.takeScreenshot("9b-pilgrim-after-chant");
+			}
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("9c-german-hand");
+			net.veiled.core.L.forced = "auto";
 			step("done");
 		}
 	}
