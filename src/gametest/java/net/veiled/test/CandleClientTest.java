@@ -56,7 +56,7 @@ public class CandleClientTest implements FabricClientGameTest {
 				level.addFreshEntity(v);
 			});
 			ctx.waitTicks(20);
-			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=minecraft:villager,limit=1,sort=nearest] eyes");
+			aim(sp, "minecraft:villager");
 			ctx.waitTicks(5);
 			step("crosshair: " + ctx.computeOnClient(mc -> String.valueOf(mc.hitResult == null ? "none" : mc.hitResult.getType())));
 			ctx.waitTicks(20);
@@ -167,10 +167,15 @@ public class CandleClientTest implements FabricClientGameTest {
 			});
 			sp.getServer().runCommand("veiled pilgrim");
 			ctx.waitTicks(40);
-			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] eyes");
-			sp.getServer().runCommand("execute as @p at @s run tp @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] ^ ^ ^2");
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				for (var e : p.level().getEntitiesOfClass(net.veiled.Pilgrim.class, p.getBoundingBox().inflate(64))) {
+					e.setPos(p.getX() + 2, p.getY(), p.getZ());
+					e.setNoAi(true);
+				}
+			});
 			ctx.waitTicks(10);
-			sp.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=vowkeeper_veiled:pilgrim,limit=1,sort=nearest] eyes");
+			aim(sp, "vowkeeper_veiled:pilgrim");
 			ctx.waitTicks(5);
 			step("crosshair: " + ctx.computeOnClient(mc -> String.valueOf(mc.hitResult == null ? "none" : mc.hitResult.getType())));
 			ctx.getInput().pressKey(options -> options.keyUse);
@@ -193,6 +198,25 @@ public class CandleClientTest implements FabricClientGameTest {
 			net.veiled.core.L.forced = "auto";
 			step("done");
 		}
+	}
+
+	/** turns the player to look at the middle of the nearest entity of this type (absolute numbers, no relative tp) */
+	static void aim(TestSingleplayerContext sp, String type) {
+		java.util.concurrent.atomic.AtomicReference<String> cmd = new java.util.concurrent.atomic.AtomicReference<>();
+		sp.getServer().runOnServer(server -> {
+			ServerPlayer p = player(server);
+			var id = net.minecraft.resources.Identifier.parse(type);
+			net.minecraft.world.entity.Entity best = null;
+			for (var e : p.level().getEntities((net.minecraft.world.entity.Entity) null, p.getBoundingBox().inflate(16), x -> BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).equals(id)))
+				if (best == null || e.distanceTo(p) < best.distanceTo(p)) best = e;
+			if (best == null) { step("nothing to aim at: " + type); return; }
+			double dx = best.getX() - p.getX(), dz = best.getZ() - p.getZ();
+			double dy = (best.getY() + best.getBbHeight() * 0.6) - p.getEyeY();
+			float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+			float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+			cmd.set(String.format(java.util.Locale.ROOT, "tp %s %.3f %.3f %.3f %.2f %.2f", p.getGameProfile().name(), p.getX(), p.getY(), p.getZ(), yaw, pitch));
+		});
+		if (cmd.get() != null) { step(cmd.get()); sp.getServer().runCommand(cmd.get()); }
 	}
 
 	/** the screen that's open (26.3 keeps it on mc.gui; found by type so a renamed accessor doesn't matter) */
