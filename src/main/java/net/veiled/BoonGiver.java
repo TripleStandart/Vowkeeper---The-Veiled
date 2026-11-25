@@ -37,7 +37,8 @@ public final class BoonGiver {
 		/** "Forge Ember: Haste I 6 min, Fire Resistance 3 min, 3 Emerald" */
 		public String line() {
 			List<String> parts = new ArrayList<>(chips);
-			return name + (parts.isEmpty() ? "" : ": " + String.join(", ", parts));
+			String s = name + (parts.isEmpty() ? "" : ": " + String.join(", ", parts));
+			return s.endsWith(".") ? s.substring(0, s.length() - 1) : s;
 		}
 	}
 
@@ -126,7 +127,8 @@ public final class BoonGiver {
 					case "shun" -> {
 						pr.shunUntil = Math.max(pr.shunUntil, System.currentTimeMillis() + o.amount() * Days.DAY);
 						Store.dirty(p.getUUID());
-						g.chips.add(String.format(Story.line("vesperShuns", "Vesper turns her veil away from you for %s days."), o.amount()));
+						g.chips.add(o.amount() == 1 ? Story.line("vesperShunsDay", "Vesper turns her veil away from you for a day.")
+							: String.format(Story.line("vesperShuns", "Vesper turns her veil away from you for %s days."), o.amount()));
 					}
 					default -> { }
 				}

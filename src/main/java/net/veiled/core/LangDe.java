@@ -460,6 +460,7 @@ public final class LangDe {
 		p("Vesper breathes out her crown of candles and is gone.", "Vesper haucht ihre Kerzenkrone aus und ist fort.");
 		p("\"I did not come for you, little flame.\"", "\"Ich bin nicht deinetwegen gekommen, kleine Flamme.\"");
 		p("Vesper turns her veil away from you for %s days.", "Vesper wendet ihren Schleier für %s Tage von dir ab.");
+		p("Vesper turns her veil away from you for a day.", "Vesper wendet ihren Schleier für einen Tag von dir ab.");
 		p("Vesper still shuns you", "Vesper meidet dich noch");
 		p("Vesper came already today", "Vesper war heute schon da");
 		p("Vesper is coming", "Vesper kommt");

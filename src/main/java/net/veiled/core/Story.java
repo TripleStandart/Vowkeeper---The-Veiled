@@ -153,6 +153,7 @@ public final class Story {
 		LINES.put("vesperLeaves", "Vesper breathes out her crown of candles and is gone.");
 		LINES.put("vesperNotYours", "\"I did not come for you, little flame.\"");
 		LINES.put("vesperShuns", "Vesper turns her veil away from you for %s days.");
+		LINES.put("vesperShunsDay", "Vesper turns her veil away from you for a day.");
 	}
 
 	/** for the config file: every name, description and line written out, so they can be edited in place */

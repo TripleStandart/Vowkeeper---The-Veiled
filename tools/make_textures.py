@@ -316,7 +316,7 @@ _fl.save(os.path.join(base, "textures/item/vow_candle_flame.png"))
 # animated texture (and drawn at full brightness by the model)
 import math
 _frames = 8
-_fimg = Image.new("RGBA", (16, 16 * _frames), (0, 0, 0, 0))
+_fimg = Image.new("RGBA", (16, 16 * _frames), (255, 255, 255, 0))  # see-through but white, so distant mipmaps stay bright
 for _f in range(_frames):
     _sway = math.sin(_f / _frames * 2 * math.pi) * 1.2
     _h = 12 + (1 if _f % 3 == 0 else 0) - (1 if _f % 4 == 2 else 0)
