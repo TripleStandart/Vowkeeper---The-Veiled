@@ -202,7 +202,7 @@ public class VowCandleBlock extends BaseEntityBlock {
 			CandleData d = CandleLedger.data(be.get(i));
 			if (!d.kindled()) continue;
 			double[] sp = altar ? new double[]{8, 8} : SPOTS[Math.max(0, n - 1)][Math.min(i, n - 1)];
-			double tip = altar ? 7.5 / 16.0 : (i % 2 == 0 ? 10 : 9) / 16.0;
+			double tip = altar ? 11.5 / 16.0 : (i % 2 == 0 ? 11.3 : 10.3) / 16.0;
 			double x = pos.getX() + sp[0] / 16.0, y = pos.getY() + tip, z = pos.getZ() + sp[1] / 16.0;
 			if (random.nextFloat() < 0.08f) level.addParticle(ParticleTypes.SMOKE, x, y + 0.02, z, 0, 0.01, 0);
 			boolean close = d.deadline() > 0 && d.deadline() - System.currentTimeMillis() < 24 * 3600_000L;
