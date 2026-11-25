@@ -180,7 +180,7 @@ public class Vesper extends WanderingTrader {
 				leave(v, false);
 				continue;
 			}
-			if (Store.cfg.particles && ticks % 20 == 0) ring((ServerLevel) v.level(), v, 1);
+			// her crown of flames is drawn by each player's own game every tick (client FigureEffects)
 		}
 	}
 

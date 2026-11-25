@@ -1,0 +1,14 @@
+{
+  "_about": "Light colours of placed Vow Candles, for colored-light mods and shader packs. Minecraft's light has no colour, so the block state 'flame' says which colour the light should be (the hardest vow burning in that block). Light level: 7 for one burning candle, +3 for each more (max 15), 12 on a Vow Altar. Java: net.veiled.api.CandleLight.",
+  "block": "vowkeeper_veiled:vow_candle",
+  "property": "flame",
+  "colors": {
+    "none": null,
+    "ivory": "#FFC66A",
+    "white": "#FFE9B0",
+    "yellow": "#FFD23C",
+    "orange": "#FF8A2A",
+    "blue": "#5CD8FF",
+    "violet": "#C266FF"
+  }
+}

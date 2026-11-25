@@ -197,6 +197,38 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("6-placed");
 
+			step("6b: four candles of four difficulties on one block, seen by day and by night");
+			sp.getServer().runCommand("veiled devotion 150");
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				Villager v = p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(8)).get(0);
+				Server.openVotary(p, v);
+				BlockPos spot = p.blockPosition().offset(1, -1, -2);
+				p.level().setBlockAndUpdate(spot, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				for (String vow : new String[]{"v1", "v2", "v3"}) {
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 1));
+					Server.act(p, new Net.Act("kindle", args(vow), 0));
+					if (!CandleLedger.data(p.getMainHandItem()).kindled()) step("couldn't kindle " + vow + ": " + p.getMainHandItem());
+					use(p, vow.equals("v1") ? spot : spot.above(), Direction.UP);
+				}
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 1));
+				use(p, spot.above(), Direction.UP); // and one blank, unlit
+				var st = p.level().getBlockState(spot.above());
+				step("cluster state: " + st);
+			});
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(20);
+			aimAt(sp, 1, 0, -2);
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("6b-cluster-day");
+			sp.getServer().runCommand("time set midnight");
+			ctx.waitTicks(60);
+			ctx.takeScreenshot("6c-cluster-night");
+			aimAt(sp, 0, 1, 2);
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("6d-altar-night");
+			sp.getServer().runCommand("time set day");
+
 			step("7: keep the hard vow (on the Altar), miss the epic one (in the inventory)");
 			FakeVows.STATE.put("v4", "done");
 			FakeVows.STATE.put("v5", "missed");
@@ -270,6 +302,20 @@ public class CandleClientTest implements FabricClientGameTest {
 			cmd.set(String.format(java.util.Locale.ROOT, "tp %s %.3f %.3f %.3f %.2f %.2f", p.getGameProfile().name(), p.getX(), p.getY(), p.getZ(), yaw, pitch));
 		});
 		if (cmd.get() != null) { step(cmd.get()); sp.getServer().runCommand(cmd.get()); }
+	}
+
+	/** looks at the block (dx, dy, dz) from the player's feet block, from a step back */
+	static void aimAt(TestSingleplayerContext sp, int dx, int dy, int dz) {
+		java.util.concurrent.atomic.AtomicReference<String> cmd = new java.util.concurrent.atomic.AtomicReference<>();
+		sp.getServer().runOnServer(server -> {
+			ServerPlayer p = player(server);
+			double tx = p.getBlockX() + dx + 0.5, ty = p.getBlockY() + dy + 0.3, tz = p.getBlockZ() + dz + 0.5;
+			double ddx = tx - p.getX(), ddz = tz - p.getZ(), ddy = ty - p.getEyeY();
+			float yaw = (float) (Math.toDegrees(Math.atan2(ddz, ddx)) - 90.0);
+			float pitch = (float) -Math.toDegrees(Math.atan2(ddy, Math.sqrt(ddx * ddx + ddz * ddz)));
+			cmd.set(String.format(java.util.Locale.ROOT, "tp %s %.3f %.3f %.3f %.2f %.2f", p.getGameProfile().name(), p.getX(), p.getY(), p.getZ(), yaw, pitch));
+		});
+		sp.getServer().runCommand(cmd.get());
 	}
 
 	/** the screen that's open (26.3 keeps it on mc.gui; found by type so a renamed accessor doesn't matter) */

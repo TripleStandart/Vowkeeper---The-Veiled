@@ -15,7 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Wax colours of placed Vow Candles. The block model gives candle 1..4 the tint index 0..3, and each tint
+ * Wax and flame colours of placed Vow Candles. The block model gives candle 1..4 the tint index 0..3 (wax) and 4..7
+ * (flame), and each tint
  * reads that candle's item in the block entity: a kindled candle takes its vow's colour, a blank one stays ivory.
  */
 final class CandleTints {
@@ -24,7 +25,25 @@ final class CandleTints {
 	static void register() {
 		List<BlockTintSource> list = new ArrayList<>();
 		for (int i = 0; i < 4; i++) list.add(new One(i));
+		for (int i = 0; i < 4; i++) list.add(new Flame(i)); // tint index 4..7: the flame of candle 1..4
 		BlockColorRegistry.register(list, Content.VOW_CANDLE_BLOCK);
+	}
+
+	/** the flame of candle i, coloured by its vow */
+	record Flame(int index) implements BlockTintSource {
+		@Override
+		public int color(BlockState state) { return 0xFF000000 | Kindle.flameColor(0); }
+
+		@Override
+		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			try {
+				if (level.getBlockEntity(pos) instanceof VowCandleBlockEntity be) {
+					var d = CandleLedger.data(be.get(index));
+					return 0xFF000000 | Kindle.flameColor(d.kindled() ? d.grade() : 0);
+				}
+			} catch (RuntimeException ignored) { }
+			return color(state);
+		}
 	}
 
 	record One(int index) implements BlockTintSource {

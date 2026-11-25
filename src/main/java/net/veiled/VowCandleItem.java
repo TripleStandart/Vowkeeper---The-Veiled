@@ -76,7 +76,7 @@ public class VowCandleItem extends Item {
 		if (clicked.is(Content.VOW_CANDLE_BLOCK) && !clicked.getValue(VowCandleBlock.ON_ALTAR) && clicked.getValue(VowCandleBlock.CANDLES) < 4) {
 			if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VowCandleBlockEntity be) {
 				be.add(st.copyWithCount(1));
-				level.setBlock(pos, clicked.setValue(VowCandleBlock.CANDLES, be.count()).setValue(VowCandleBlock.LIT, be.anyKindled()), 3);
+				level.setBlock(pos, VowCandleBlock.stateFor(clicked, be), 3);
 				be.changed();
 				placed(level, pos, player, st);
 			}
@@ -98,12 +98,13 @@ public class VowCandleItem extends Item {
 		}
 		BlockState place = Content.VOW_CANDLE_BLOCK.defaultBlockState()
 			.setValue(VowCandleBlock.ON_ALTAR, altar)
-			.setValue(VowCandleBlock.LIT, d.kindled());
+			.setValue(VowCandleBlock.LIT_1, d.kindled());
 		if (!place.canSurvive(level, target)) return InteractionResult.FAIL;
 		if (!level.isClientSide()) {
 			level.setBlock(target, place, 3);
 			if (level.getBlockEntity(target) instanceof VowCandleBlockEntity be) {
 				be.add(st.copyWithCount(1));
+				level.setBlock(target, VowCandleBlock.stateFor(level.getBlockState(target), be), 3);
 				be.changed();
 			}
 			if (altar && level instanceof ServerLevel sl) {

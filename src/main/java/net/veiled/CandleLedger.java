@@ -34,7 +34,7 @@ public final class CandleLedger {
 	public static void write(ItemStack st, CandleData d) {
 		st.set(Content.CANDLE_DATA, d);
 		if (d.kindled()) {
-			st.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(Kindle.color(d.grade()))));
+			st.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(Kindle.color(d.grade()), Kindle.flameColor(d.grade()))));
 			st.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			st.set(DataComponents.MAX_STACK_SIZE, 1);
 		} else {

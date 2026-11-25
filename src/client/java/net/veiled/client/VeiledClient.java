@@ -17,6 +17,7 @@ public class VeiledClient implements ClientModInitializer {
 		EntityRendererRegistry.register(Content.PILGRIM, PilgrimRenderer::new);
 		EntityRendererRegistry.register(Content.VESPER, VesperRenderer::new);
 		CandleTints.register();
+		FigureEffects.register();
 		VowCandleItem.clientPlayer = () -> {
 			var p = Minecraft.getInstance().player;
 			return p == null ? null : p.getUUID();

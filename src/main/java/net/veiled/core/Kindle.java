@@ -90,6 +90,23 @@ public final class Kindle {
 		};
 	}
 
+	/** the colour of a burning candle's flame and its light, by the vow's difficulty (warm for blank or ungraded) */
+	public static int flameColor(int grade) {
+		return switch (grade) {
+			case 1 -> 0xFFE9B0;  // trivial: pale warm white
+			case 2 -> 0xFFD23C;  // easy: golden
+			case 3 -> 0xFF8A2A;  // medium: orange
+			case 4 -> 0x5CD8FF;  // hard: soul blue
+			case 5 -> 0xC266FF;  // epic: violet
+			default -> 0xFFC66A; // warm candle light
+		};
+	}
+
+	/** the name of a flame colour, as the block state shows it to other mods: ivory, white, yellow, orange, blue, violet */
+	public static String flameName(int grade) {
+		return switch (grade) { case 1 -> "white"; case 2 -> "yellow"; case 3 -> "orange"; case 4 -> "blue"; case 5 -> "violet"; default -> "ivory"; };
+	}
+
 	/** the vow's difficulty and the wax colour it gives, e.g. "hard (soul blue)", in English (translate with L.t) */
 	public static String gradeName(int grade) {
 		return switch (grade) {

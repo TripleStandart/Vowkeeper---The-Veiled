@@ -296,6 +296,51 @@ candle_top = [
 icon(candle_top, {"Y": (255, 222, 120, 255), "O": (255, 150, 60, 255), "k": (40, 30, 24, 255),
                   "G": (230, 186, 92, 255), "d": (60, 44, 34, 255)}
      ).save(os.path.join(base, "textures/item/vow_candle_flame.png"))
+# split it: the wick and gold band stay as they are (layer1), the flame becomes grey so the vow's colour tints it (layer2)
+_src = Image.open(os.path.join(base, "textures/item/vow_candle_flame.png")).convert("RGBA")
+_wick = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); _fl = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+for _y in range(16):
+    for _x in range(16):
+        _p = _src.getpixel((_x, _y))
+        if _p[3] == 0:
+            continue
+        if _y <= 3:
+            _g = 255 if _p[1] > 180 else 205
+            _fl.putpixel((_x, _y), (_g, _g, _g, 255))
+        else:
+            _wick.putpixel((_x, _y), _p)
+_wick.save(os.path.join(base, "textures/item/vow_candle_wick.png"))
+_fl.save(os.path.join(base, "textures/item/vow_candle_flame.png"))
+
+# the burning flame of placed candles: 8 frames of a wavering teardrop, grey so the tint colours it, played as an
+# animated texture (and drawn at full brightness by the model)
+import math
+_frames = 8
+_fimg = Image.new("RGBA", (16, 16 * _frames), (0, 0, 0, 0))
+for _f in range(_frames):
+    _sway = math.sin(_f / _frames * 2 * math.pi) * 1.2
+    _h = 12 + (1 if _f % 3 == 0 else 0) - (1 if _f % 4 == 2 else 0)
+    for _y in range(16):
+        _t = (15 - _y) / _h
+        if _t < 0 or _t > 1:
+            continue
+        _w = 4.2 * math.sin(math.pi * min(1, (_t * 0.85 + 0.08))) * (1 - _t * 0.55)
+        _cx = 7.5 + _sway * _t * _t
+        for _x in range(16):
+            _d = abs(_x - _cx) / max(0.6, _w)
+            if _d > 1:
+                continue
+            _core = 1 - _d
+            _b = 0.55 + 0.45 * _core * (1 - _t * 0.6)
+            if _t < 0.12:
+                _b *= 0.75
+            _v = int(255 * min(1, _b))
+            _a = int(255 * min(1, 0.55 + 0.6 * _core)) if _t < 0.92 else int(160 * _core)
+            _fimg.putpixel((_x, 16 * _f + _y), (_v, _v, _v, max(0, min(255, _a))))
+os.makedirs(os.path.join(base, "textures/block"), exist_ok=True)
+_fimg.save(os.path.join(base, "textures/block/vow_candle_flame.png"))
+with open(os.path.join(base, "textures/block/vow_candle_flame.png.mcmeta"), "w") as _m:
+    _m.write('{\n  "animation": {\n    "frametime": 2,\n    "interpolate": true\n  }\n}\n')
 
 # block textures for placed candles: pale wax (tinted per candle) and a dark wick
 os.makedirs(os.path.join(base, "textures/block"), exist_ok=True)

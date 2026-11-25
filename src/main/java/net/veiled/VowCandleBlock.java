@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -38,7 +40,62 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class VowCandleBlock extends BaseEntityBlock {
 	public static final IntegerProperty CANDLES = IntegerProperty.create("candles", 1, 4);
 	public static final BooleanProperty ON_ALTAR = BooleanProperty.create("on_altar");
-	public static final BooleanProperty LIT = BooleanProperty.create("lit");
+	/** which candle (1st to 4th) is burning: each has its own flame in the model */
+	public static final BooleanProperty LIT_1 = BooleanProperty.create("lit_1");
+	public static final BooleanProperty LIT_2 = BooleanProperty.create("lit_2");
+	public static final BooleanProperty LIT_3 = BooleanProperty.create("lit_3");
+	public static final BooleanProperty LIT_4 = BooleanProperty.create("lit_4");
+	static final BooleanProperty[] LIT = {LIT_1, LIT_2, LIT_3, LIT_4};
+	/**
+	 * The colour of the light, for colored-light mods and shader packs: the flame of the hardest vow burning here
+	 * (none, ivory, white, yellow, orange, blue, violet). See net.veiled.api.CandleLight.
+	 */
+	public static final EnumProperty<Flame> FLAME = EnumProperty.create("flame", Flame.class);
+
+	public enum Flame implements StringRepresentable {
+		NONE("none", 0), IVORY("ivory", 0xFFC66A), WHITE("white", 0xFFE9B0), YELLOW("yellow", 0xFFD23C),
+		ORANGE("orange", 0xFF8A2A), BLUE("blue", 0x5CD8FF), VIOLET("violet", 0xC266FF);
+
+		final String name;
+		/** RGB of the light */
+		public final int rgb;
+
+		Flame(String name, int rgb) { this.name = name; this.rgb = rgb; }
+
+		@Override public String getSerializedName() { return name; }
+
+		static Flame of(int grade) {
+			return switch (grade) { case 1 -> WHITE; case 2 -> YELLOW; case 3 -> ORANGE; case 4 -> BLUE; case 5 -> VIOLET; default -> IVORY; };
+		}
+	}
+
+	/** how many candles here are burning */
+	public static int litCount(BlockState s) {
+		int n = 0;
+		for (BooleanProperty p : LIT) if (s.getValue(p)) n++;
+		return n;
+	}
+
+	public static boolean lit(BlockState s) { return litCount(s) > 0; }
+
+	/** light level: one candle 7, then 3 more for each; on the Altar 12 */
+	public static int light(BlockState s) {
+		int n = litCount(s);
+		if (n == 0) return 0;
+		return s.getValue(ON_ALTAR) ? 12 : Math.min(15, 4 + 3 * n);
+	}
+
+	/** the state that matches what's in the block entity: how many candles, which burn, and the light's colour */
+	public static BlockState stateFor(BlockState base, VowCandleBlockEntity be) {
+		BlockState s = base.setValue(CANDLES, Math.max(1, Math.min(4, be.count())));
+		int hardest = -1;
+		for (int i = 0; i < 4; i++) {
+			boolean burning = i < be.count() && CandleLedger.data(be.get(i)).kindled();
+			s = s.setValue(LIT[i], burning);
+			if (burning) hardest = Math.max(hardest, CandleLedger.data(be.get(i)).grade());
+		}
+		return s.setValue(FLAME, hardest < 0 ? Flame.NONE : Flame.of(hardest));
+	}
 
 	/** candle positions (block pixels, x and z of each candle's centre) for 1..4 candles */
 	static final double[][][] SPOTS = {
@@ -53,11 +110,12 @@ public class VowCandleBlock extends BaseEntityBlock {
 
 	public VowCandleBlock(Properties p) {
 		super(p);
-		registerDefaultState(defaultBlockState().setValue(CANDLES, 1).setValue(ON_ALTAR, false).setValue(LIT, false));
+		registerDefaultState(defaultBlockState().setValue(CANDLES, 1).setValue(ON_ALTAR, false)
+			.setValue(LIT_1, false).setValue(LIT_2, false).setValue(LIT_3, false).setValue(LIT_4, false).setValue(FLAME, Flame.NONE));
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(CANDLES, ON_ALTAR, LIT); }
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(CANDLES, ON_ALTAR, LIT_1, LIT_2, LIT_3, LIT_4, FLAME); }
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new VowCandleBlockEntity(pos, state); }
@@ -113,7 +171,7 @@ public class VowCandleBlock extends BaseEntityBlock {
 		level.playSound(null, pos, SoundEvents.CANDLE_BREAK, SoundSource.BLOCKS, 1f, 1.2f);
 		if (be.count() == 0) level.removeBlock(pos, false);
 		else {
-			level.setBlock(pos, state.setValue(CANDLES, be.count()).setValue(LIT, be.anyKindled()), 3);
+			level.setBlock(pos, stateFor(state, be), 3);
 			be.changed();
 		}
 		return InteractionResult.SUCCESS;
@@ -122,7 +180,7 @@ public class VowCandleBlock extends BaseEntityBlock {
 	/** a burning candle on the Altar takes a moment to break, so it doesn't happen by accident */
 	@Override
 	protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		if (state.getValue(ON_ALTAR) && state.getValue(LIT)) return 1f / 50f;
+		if (state.getValue(ON_ALTAR) && lit(state)) return 1f / 50f;
 		return super.getDestroyProgress(state, player, level, pos);
 	}
 
@@ -131,7 +189,10 @@ public class VowCandleBlock extends BaseEntityBlock {
 		return new ItemStack(Content.VOW_CANDLE);
 	}
 
-	/** flames of the candles that carry a vow (client only) */
+	/**
+	 * Around the flames (client only). The flames themselves are part of the model (animated, full brightness, coloured
+	 * by the vow), so this only adds a little smoke, a spark for the hardest vows, and the Altar's rising runes.
+	 */
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (!(level.getBlockEntity(pos) instanceof VowCandleBlockEntity be)) return;
@@ -140,20 +201,19 @@ public class VowCandleBlock extends BaseEntityBlock {
 		for (int i = 0; i < n; i++) {
 			CandleData d = CandleLedger.data(be.get(i));
 			if (!d.kindled()) continue;
-			double[] s = altar ? new double[]{8, 8} : SPOTS[Math.max(0, n - 1)][Math.min(i, n - 1)];
-			double top = altar ? (8 - 2) / 16.0 : 6.5 / 16.0;
-			double x = pos.getX() + s[0] / 16.0, y = pos.getY() + top + 0.05, z = pos.getZ() + s[1] / 16.0;
-			var flame = d.grade() == 4 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME;
-			if (random.nextFloat() < 0.6f) level.addParticle(flame, x, y, z, 0, 0.002, 0);
-			if (d.grade() >= 5 && random.nextFloat() < 0.3f) level.addParticle(ParticleTypes.WITCH, x, y + 0.05, z, 0, 0, 0);
+			double[] sp = altar ? new double[]{8, 8} : SPOTS[Math.max(0, n - 1)][Math.min(i, n - 1)];
+			double tip = altar ? 7.5 / 16.0 : (i % 2 == 0 ? 10 : 9) / 16.0;
+			double x = pos.getX() + sp[0] / 16.0, y = pos.getY() + tip, z = pos.getZ() + sp[1] / 16.0;
+			if (random.nextFloat() < 0.08f) level.addParticle(ParticleTypes.SMOKE, x, y + 0.02, z, 0, 0.01, 0);
 			boolean close = d.deadline() > 0 && d.deadline() - System.currentTimeMillis() < 24 * 3600_000L;
-			if (close && random.nextFloat() < 0.35f) level.addParticle(ParticleTypes.SMOKE, x, y + 0.08, z, 0, 0.01, 0);
+			if (close && random.nextFloat() < 0.25f) level.addParticle(ParticleTypes.SMOKE, x, y + 0.04, z, 0, 0.015, 0);
+			if (d.grade() == 4 && random.nextFloat() < 0.05f) level.addParticle(ParticleTypes.SOUL, x, y + 0.05, z, 0, 0.01, 0);
+			if (d.grade() >= 5 && random.nextFloat() < 0.12f) level.addParticle(ParticleTypes.WITCH, x, y + 0.05, z, 0, 0, 0);
 			if (altar) {
-				// the Altar answers the candle: runes rise, more with every level
-				for (int k = 0; k < d.level(); k++) {
-					if (random.nextFloat() < 0.25f) level.addParticle(ParticleTypes.ENCHANT, x + (random.nextDouble() - 0.5) * 0.8, y + 0.4, z + (random.nextDouble() - 0.5) * 0.8, 0, -0.4, 0);
-				}
-				if (d.level() >= 4 && random.nextFloat() < 0.1f) level.addParticle(ParticleTypes.END_ROD, x, y + 0.2, z, 0, 0.02, 0);
+				// the Altar answers the candle: runes drift toward it, more with every level
+				if (random.nextFloat() < 0.15f * d.level())
+					level.addParticle(ParticleTypes.ENCHANT, x + (random.nextDouble() - 0.5) * 1.2, y + 0.5 + random.nextDouble() * 0.4, z + (random.nextDouble() - 0.5) * 1.2, 0, -0.5, 0);
+				if (d.level() >= 4 && random.nextFloat() < 0.06f) level.addParticle(ParticleTypes.END_ROD, x, y + 0.15, z, 0, 0.015, 0);
 			}
 		}
 	}

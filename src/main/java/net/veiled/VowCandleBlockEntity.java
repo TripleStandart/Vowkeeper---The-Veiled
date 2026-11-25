@@ -72,7 +72,7 @@ public class VowCandleBlockEntity extends BlockEntity {
 		}
 		if (!changed) return;
 		if (be.candles.isEmpty()) { level.removeBlock(pos, false); return; }
-		level.setBlock(pos, state.setValue(VowCandleBlock.CANDLES, be.count()).setValue(VowCandleBlock.LIT, be.anyKindled()), Block.UPDATE_ALL);
+		level.setBlock(pos, VowCandleBlock.stateFor(state, be), Block.UPDATE_ALL);
 		be.changed();
 	}
 

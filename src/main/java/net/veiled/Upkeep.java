@@ -461,15 +461,7 @@ public final class Upkeep {
 			else endVisit(p, pr);
 			return;
 		}
-		if (e == null || !Store.cfg.particles || ticks % 40 != 0) return;
-		ServerLevel level = (ServerLevel) e.level();
-		double t = (ticks / 20.0) * 0.6;
-		for (int i = 0; i < 2; i++) {
-			double a = t + i * Math.PI;
-			Compat.particles(level, ParticleTypes.SOUL_FIRE_FLAME, e.getX() + Math.cos(a) * 0.9, e.getY() + 1.9 + 0.15 * Math.sin(t * 2 + i), e.getZ() + Math.sin(a) * 0.9, 2, 0.03, 0.0);
-		}
-		Compat.particles(level, ParticleTypes.FALLING_WATER, e.getX(), e.getY() + 1.6, e.getZ(), 3, 0.25, 0.0);
-		Compat.particles(level, ParticleTypes.WHITE_ASH, e.getX(), e.getY() + 0.3, e.getZ(), 4, 0.3, 0.01);
+		// his lanterns, rain and ash are drawn by each player's own game every tick (client FigureEffects)
 	}
 
 	/** the Pilgrim leaves: smoke and ash, his gift fragment to the player he came for */

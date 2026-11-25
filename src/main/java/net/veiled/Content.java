@@ -86,7 +86,7 @@ public final class Content {
 		ResourceKey<net.minecraft.world.level.block.Block> bk = ResourceKey.create(Registries.BLOCK, Compat.id("vow_candle"));
 		VOW_CANDLE_BLOCK = Registry.register(BuiltInRegistries.BLOCK, bk, new VowCandleBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
 			.setId(bk).noOcclusion().instabreak().sound(net.minecraft.world.level.block.SoundType.CANDLE)
-			.lightLevel(st -> st.getValue(VowCandleBlock.LIT) ? (st.getValue(VowCandleBlock.ON_ALTAR) ? 12 : 3 + 2 * st.getValue(VowCandleBlock.CANDLES)) : 0)));
+			.lightLevel(VowCandleBlock::light)));
 		CANDLE_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Compat.id("vow_candle"),
 			net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(VowCandleBlockEntity::new, VOW_CANDLE_BLOCK).build());
 		VOW_CANDLE = item("vow_candle", new Item.Properties().stacksTo(16).component(CANDLE_DATA, CandleData.BLANK), VowCandleItem::new);
