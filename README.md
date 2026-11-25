@@ -1,4 +1,4 @@
-# Vowkeeper: The Veiled 0.3.5 (Minecraft Java 26.3, Fabric)
+# Vowkeeper: The Veiled 0.3.6 (Minecraft Java 26.3, Fabric)
 
 **Download:** the jar is on the [Releases](../../releases) page. Install it next to Vowkeeper and Fabric API.
 
