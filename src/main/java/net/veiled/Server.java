@@ -524,7 +524,7 @@ public final class Server {
 
 	// ------------------------------------------------------------------ Devotion
 
-	static void addDevotion(ServerPlayer p, String votaryUuid, int n) {
+	public static void addDevotion(ServerPlayer p, String votaryUuid, int n) {
 		if (votaryUuid == null || n <= 0) return;
 		Model.Votary vt = votary(votaryUuid);
 		int before = Rites.level(vt.devotion);

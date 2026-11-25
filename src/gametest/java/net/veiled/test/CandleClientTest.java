@@ -198,10 +198,10 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.takeScreenshot("6-placed");
 
 			step("6b: four candles of four difficulties on one block, seen by day and by night");
-			sp.getServer().runCommand("veiled devotion 150");
 			sp.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
 				Villager v = p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(8)).get(0);
+				Server.addDevotion(p, v.getUUID().toString(), 150); // Oracle: no daily limit on kindling
 				Server.openVotary(p, v);
 				BlockPos spot = p.blockPosition().offset(1, -1, -2);
 				p.level().setBlockAndUpdate(spot, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
