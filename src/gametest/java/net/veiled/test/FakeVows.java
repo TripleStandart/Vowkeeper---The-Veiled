@@ -12,6 +12,8 @@ import java.util.List;
 public class FakeVows implements VowSource {
 	/** vow id -> "open" | "done" | "missed" */
 	public static final java.util.Map<String, String> STATE = new java.util.concurrent.ConcurrentHashMap<>();
+	/** extra ordinary vows, like a long Super Productivity list */
+	public static volatile int EXTRA = 0;
 	public static final List<VowSource.Grant> GRANTS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	@Override public String id() { return "testvows"; }
@@ -31,13 +33,20 @@ public class FakeVows implements VowSource {
 			v.deadline = System.currentTimeMillis() + 6 * 3600_000L;
 			out.add(v);
 		}
+		for (int i = 0; i < EXTRA; i++) {
+			Model.Vow v = new Model.Vow();
+			v.id = "x" + i; v.source = id(); v.title = "Ein ganz gewöhnliches Gelübde mit einem längeren Namen Nr. " + i; v.group = i % 3 == 0 ? "later" : "week";
+			v.grade = 1 + i % 5; v.weight = v.grade; v.reward = 10 * v.grade; v.penalty = 6 * v.grade;
+			v.deadline = System.currentTimeMillis() + (2 + i) * 86_400_000L;
+			out.add(v);
+		}
 		return out;
 	}
 
 	@Override
 	public Status status(ServerPlayer p, String vowId) {
 		String s = STATE.getOrDefault(vowId, "open");
-		int g = Integer.parseInt(vowId.substring(1));
+		int g = vowId.startsWith("x") ? 1 + Integer.parseInt(vowId.substring(1)) % 5 : Integer.parseInt(vowId.substring(1));
 		return switch (s) {
 			case "done" -> new Status("kept", 10 * g, 6 * g, System.currentTimeMillis());
 			case "missed" -> new Status("missed", 10 * g, 6 * g, 0);

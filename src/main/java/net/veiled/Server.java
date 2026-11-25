@@ -102,12 +102,18 @@ public final class Server {
 	public static void send(ServerPlayer p) { send(p, false); }
 
 	static void send(ServerPlayer p, boolean open) {
+		String json = viewJson(p, open);
+		if (json != null) ServerPlayNetworking.send(p, new Net.Open(json));
+	}
+
+	/** what the rite screen is sent (public for the in-game test, which packs it like a server would) */
+	public static String viewJson(ServerPlayer p, boolean open) {
 		Session s = SESSIONS.get(p.getUUID());
-		if (s == null) return;
+		if (s == null) return null;
 		Model.View v = view(p, s);
 		v.open = open;
 		if (open) { v.story = net.veiled.core.Story.get(); v.boons = net.veiled.core.Boons.get(); }
-		ServerPlayNetworking.send(p, new Net.Open(Store.GSON.toJson(v)));
+		return Store.GSON.toJson(v);
 	}
 
 	static Model.View view(ServerPlayer p, Session s) {

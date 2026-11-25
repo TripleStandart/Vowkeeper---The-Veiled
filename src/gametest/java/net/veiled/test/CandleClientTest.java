@@ -43,6 +43,35 @@ public class CandleClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("time set day");
 			ctx.waitTicks(20);
 
+			step("0: pack the screen data like a dedicated server must, with 60 vows");
+			FakeVows.EXTRA = 60;
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				@SuppressWarnings("unchecked") EntityType<Villager> vt0 = (EntityType<Villager>) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse("minecraft:villager"));
+				Villager v0 = vt0.create(p.level(), EntitySpawnReason.COMMAND);
+				v0.setPos(p.getX() - 3, p.getY(), p.getZ());
+				v0.setNoAi(true);
+				v0.setVillagerData(v0.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(Content.VOTARY_KEY)));
+				p.level().addFreshEntity(v0);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 1));
+				Server.openVotary(p, v0);
+				String json = Server.viewJson(p, true);
+				step("screen data: " + json.length() + " characters");
+				var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), server.registryAccess());
+				try {
+					Net.Open.CODEC.encode(buf, new Net.Open(json));
+					step("packed fine: " + buf.readableBytes() + " bytes");
+				} catch (RuntimeException e) {
+					throw new AssertionError("a server couldn't send the rite screen (" + json.length() + " characters): " + e, e);
+				} finally {
+					buf.release();
+				}
+				v0.discard();
+			});
+			ctx.setScreen(() -> null);
+			FakeVows.EXTRA = 0;
+			ctx.waitTicks(20);
+
 			step("1: give candles, face a Votary and right-click it like a player");
 			sp.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
