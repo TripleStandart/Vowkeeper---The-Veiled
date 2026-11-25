@@ -38,7 +38,7 @@ public class CandleClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
-			sp.getClientWorld().waitForChunksRender();
+			ctx.waitTicks(100);
 			sp.getServer().runCommand("gamemode survival @a");
 			sp.getServer().runCommand("time set day");
 			ctx.waitTicks(20);
@@ -48,7 +48,8 @@ public class CandleClientTest implements FabricClientGameTest {
 				ServerPlayer p = player(server);
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 4));
 				ServerLevel level = p.level();
-				Villager v = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+				@SuppressWarnings("unchecked") EntityType<Villager> vt = (EntityType<Villager>) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse("minecraft:villager"));
+				Villager v = vt.create(level, EntitySpawnReason.COMMAND);
 				v.setPos(p.getX() + 2, p.getY(), p.getZ());
 				v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(Content.VOTARY_KEY)));
 				level.addFreshEntity(v);
@@ -80,7 +81,7 @@ public class CandleClientTest implements FabricClientGameTest {
 			});
 
 			step("5: open the inventory (tooltips, item colours)");
-			ctx.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("5-inventory");
 			ctx.setScreen(() -> null);
