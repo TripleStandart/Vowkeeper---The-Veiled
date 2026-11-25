@@ -48,4 +48,10 @@ public class FakeVows implements VowSource {
 	@Override public void setGrade(ServerPlayer p, String vowId, int grade) { }
 
 	@Override public void grant(ServerPlayer p, Grant g) { GRANTS.add(g); }
+
+	/** pop-ups go through Vowkeeper's own toast, like in the real game */
+	@Override
+	public boolean toast(ServerPlayer p, String text, int argb, String icon) {
+		return new net.vowkeeper.VeiledBridge().toast(p, text, argb, icon);
+	}
 }
