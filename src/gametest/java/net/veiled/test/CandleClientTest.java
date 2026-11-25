@@ -43,7 +43,7 @@ public class CandleClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("time set day");
 			ctx.waitTicks(20);
 
-			step("1: give candles and open a Votary");
+			step("1: give candles, face a Votary and right-click it like a player");
 			sp.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 4));
@@ -51,17 +51,37 @@ public class CandleClientTest implements FabricClientGameTest {
 				@SuppressWarnings("unchecked") EntityType<Villager> vt = (EntityType<Villager>) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse("minecraft:villager"));
 				Villager v = vt.create(level, EntitySpawnReason.COMMAND);
 				v.setPos(p.getX() + 2, p.getY(), p.getZ());
+				v.setNoAi(true);
 				v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(Content.VOTARY_KEY)));
 				level.addFreshEntity(v);
-				Server.openVotary(p, v);
 			});
+			ctx.waitTicks(20);
+			sp.getServer().runCommand("tp @p ~ ~ ~ facing entity @e[type=minecraft:villager,limit=1] eyes");
+			ctx.waitTicks(20);
+			ctx.getInput().pressKey(options -> options.keyUse);
 			ctx.waitTicks(40);
+			String screen = ctx.computeOnClient(mc -> mc.screen == null ? "none" : mc.screen.getClass().getName());
+			step("screen after right-click: " + screen);
+			if (!screen.endsWith("RiteScreen")) {
+				step("right-click didn't open it; opening directly");
+				sp.getServer().runOnServer(server -> {
+					ServerPlayer p = player(server);
+					Villager v = (Villager) p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(6)).get(0);
+					Server.openVotary(p, v);
+				});
+				ctx.waitTicks(40);
+			}
 			ctx.takeScreenshot("1-rite-screen");
 
-			step("2: kindle the hard vow");
-			sp.getServer().runOnServer(server -> Server.act(player(server), new Net.Act("kindle", args("v4"), 0)));
+			step("2: pick the hard vow on the screen and hold Space to chant");
+			ctx.runOnClient(mc -> set(mc.screen, "selVow", "testvows|v4"));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("2a-vow-picked");
+			ctx.runOnClient(mc -> set(mc.screen, "holdKey", true));
+			ctx.waitTicks(20 * 12);
+			ctx.runOnClient(mc -> set(mc.screen, "holdKey", false));
 			ctx.waitTicks(40);
-			ctx.takeScreenshot("2-after-kindling");
+			ctx.takeScreenshot("2b-after-chant");
 
 			step("3: kindle the epic vow with a second candle");
 			sp.getServer().runOnServer(server -> Server.act(player(server), new Net.Act("kindle", args("v5"), 0)));
@@ -74,11 +94,25 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.takeScreenshot("4-candle-in-hand");
 			sp.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
-				ItemStack held = p.getMainHandItem();
-				if (!CandleLedger.isCandle(held) || !CandleLedger.data(held).kindled())
-					throw new AssertionError("the candle in hand isn't kindled: " + held + " " + CandleLedger.data(held));
-				if (held.getMaxStackSize() != 1) throw new AssertionError("a kindled candle still stacks to " + held.getMaxStackSize());
+				int kindled = 0;
+				for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+					ItemStack st = p.getInventory().getItem(i);
+					if (!CandleLedger.isCandle(st)) continue;
+					step("slot " + i + ": " + st + " " + CandleLedger.data(st) + " max " + st.getMaxStackSize());
+					if (CandleLedger.data(st).kindled()) {
+						kindled++;
+						if (st.getMaxStackSize() != 1) throw new AssertionError("a kindled candle still stacks to " + st.getMaxStackSize());
+						if (kindled == 1) { // into the hand, to see it
+							ItemStack hand = p.getMainHandItem().copy();
+							p.setItemInHand(InteractionHand.MAIN_HAND, st.copy());
+							p.getInventory().setItem(i, hand);
+						}
+					}
+				}
+				if (kindled < 2) throw new AssertionError("expected 2 kindled candles, found " + kindled);
 			});
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("4b-kindled-candle-in-hand");
 
 			step("5: open the inventory (tooltips, item colours)");
 			ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
@@ -123,6 +157,17 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("8-vesper");
 			step("done");
+		}
+	}
+
+	/** sets a field of the rite screen (they're package-private) */
+	static void set(Object screen, String field, Object value) {
+		try {
+			var f = screen.getClass().getDeclaredField(field);
+			f.setAccessible(true);
+			f.set(screen, value);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("can't set " + field + " on " + screen, e);
 		}
 	}
 

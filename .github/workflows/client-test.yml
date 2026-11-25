@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   client-test:
     runs-on: ubuntu-24.04
@@ -28,6 +31,23 @@ jobs:
         env:
           CI: 'true'
         run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :runClientGameTest --stacktrace
+
+      - name: Publish screenshots and log to the test-screens branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp -r build/run/clientGameTest/screenshots /tmp/out/ 2>/dev/null || true
+          cp -r run/screenshots /tmp/out/ 2>/dev/null || true
+          cp build/run/clientGameTest/logs/latest.log /tmp/out/ 2>/dev/null || cp run/logs/latest.log /tmp/out/ 2>/dev/null || true
+          cp -r build/run/clientGameTest/crash-reports /tmp/out/ 2>/dev/null || cp -r run/crash-reports /tmp/out/ 2>/dev/null || true
+          find /tmp/out -type f | head -50
+          cd /tmp/out
+          git init -q -b test-screens
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "In-game test ${GITHUB_RUN_ID}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" test-screens
 
       - name: Keep screenshots, log and crash reports
         if: always()
