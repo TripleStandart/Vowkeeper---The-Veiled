@@ -68,12 +68,14 @@ public final class CandleLedger {
 		Store.world().candles.put(id, cs);
 		Store.worldDirty();
 
+		// the kindled candle goes into the hand, so you see it change; the rest of the stack moves into the inventory
 		ItemStack one = held.split(1);
 		write(one, new CandleData(level, id, cs.title, cs.grade, v.deadline == null ? 0L : v.deadline, cs.owner));
-		if (held.isEmpty()) p.setItemInHand(InteractionHand.MAIN_HAND, one);
-		else {
-			p.getInventory().add(one);
-			if (!one.isEmpty()) Block.popResource(Compat.level(p), p.blockPosition(), one);
+		ItemStack rest = held.copy();
+		p.setItemInHand(InteractionHand.MAIN_HAND, one);
+		if (!rest.isEmpty()) {
+			p.getInventory().add(rest);
+			if (!rest.isEmpty()) Block.popResource(Compat.level(p), p.blockPosition(), rest);
 		}
 		return id;
 	}

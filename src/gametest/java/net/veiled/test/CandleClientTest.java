@@ -121,6 +121,23 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("2b-after-chant");
 
+			sp.getServer().runOnServer(server -> {
+				ItemStack held = player(server).getMainHandItem();
+				if (!CandleLedger.data(held).kindled()) throw new AssertionError("after kindling, the candle in hand should be the kindled one: " + held);
+			});
+			sp.getServer().runOnServer(server -> {
+				// take a blank candle back into the hand for the next kindling
+				ServerPlayer p = player(server);
+				for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+					ItemStack st = p.getInventory().getItem(i);
+					if (CandleLedger.isCandle(st) && !CandleLedger.data(st).kindled() && i != p.getInventory().getSelectedSlot()) {
+						ItemStack hand = p.getMainHandItem().copy();
+						p.setItemInHand(InteractionHand.MAIN_HAND, st.copy());
+						p.getInventory().setItem(i, hand);
+						break;
+					}
+				}
+			});
 			step("3: kindle the epic vow with a second candle");
 			sp.getServer().runOnServer(server -> Server.act(player(server), new Net.Act("kindle", args("v5"), 0)));
 			ctx.waitTicks(40);
