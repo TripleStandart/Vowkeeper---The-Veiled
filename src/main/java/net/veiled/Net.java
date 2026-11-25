@@ -11,11 +11,18 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 public final class Net {
 	private Net() {}
 
+	/**
+	 * The most text the rite screen's view may be. Minecraft's usual text limit (32,767 characters) is too small once a
+	 * long vow list meets the story and candle settings; 0.3.0 hit it and lost the connection. A custom payload from the
+	 * server may be up to 1 MiB, so this stays well inside that.
+	 */
+	public static final int MAX_VIEW = 600_000;
+
 	/** server -> client: open or refresh the rite screen */
 	public record Open(String json) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(Compat.id("open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
-			ByteBufCodecs.STRING_UTF8, Open::json, Open::new);
+			ByteBufCodecs.stringUtf8(MAX_VIEW), Open::json, Open::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 

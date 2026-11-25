@@ -103,8 +103,18 @@ public final class Server {
 
 	static void send(ServerPlayer p, boolean open) {
 		String json = viewJson(p, open);
-		if (json != null) ServerPlayNetworking.send(p, new Net.Open(json));
+		if (json == null) return;
+		if (json.length() > Net.MAX_VIEW) {
+			// never send something the connection can't carry (that would throw the player out of the world)
+			Veiled.LOG.error("The rite screen for {} is too big to send ({} characters)", p.getName().getString(), json.length());
+			deny(p, "Too many vows to show here at once.");
+			return;
+		}
+		ServerPlayNetworking.send(p, new Net.Open(json));
 	}
+
+	/** players whose client already has the current story and candle settings (they're only sent once per login and change) */
+	static final java.util.Map<java.util.UUID, Integer> WORDS_SENT = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** what the rite screen is sent (public for the in-game test, which packs it like a server would) */
 	public static String viewJson(ServerPlayer p, boolean open) {
@@ -112,7 +122,11 @@ public final class Server {
 		if (s == null) return null;
 		Model.View v = view(p, s);
 		v.open = open;
-		if (open) { v.story = net.veiled.core.Story.get(); v.boons = net.veiled.core.Boons.get(); }
+		if (open && !Integer.valueOf(Store.wordsVersion).equals(WORDS_SENT.get(p.getUUID()))) {
+			v.story = net.veiled.core.Story.get();
+			v.boons = net.veiled.core.Boons.get();
+			WORDS_SENT.put(p.getUUID(), Store.wordsVersion);
+		}
 		return Store.GSON.toJson(v);
 	}
 

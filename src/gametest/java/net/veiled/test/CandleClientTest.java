@@ -43,8 +43,8 @@ public class CandleClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("time set day");
 			ctx.waitTicks(20);
 
-			step("0: pack the screen data like a dedicated server must, with 60 vows");
-			FakeVows.EXTRA = 60;
+			step("0: pack the screen data like a dedicated server must, with 300 vows");
+			FakeVows.EXTRA = 300;
 			sp.getServer().runOnServer(server -> {
 				ServerPlayer p = player(server);
 				@SuppressWarnings("unchecked") EntityType<Villager> vt0 = (EntityType<Villager>) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse("minecraft:villager"));
@@ -66,7 +66,14 @@ public class CandleClientTest implements FabricClientGameTest {
 				} finally {
 					buf.release();
 				}
-				v0.discard();
+			});
+			ctx.waitTicks(40);
+			String big = ctx.computeOnClient(mc -> screenOf(mc) == null ? "none" : screenOf(mc).getClass().getName());
+			step("screen with 300 vows: " + big);
+			if (!big.endsWith("RiteScreen")) throw new AssertionError("the rite screen didn't open with 300 vows");
+			ctx.takeScreenshot("0-many-vows");
+			sp.getServer().runOnServer(server -> {
+				for (var v0 : player(server).level().getEntitiesOfClass(Villager.class, player(server).getBoundingBox().inflate(8))) v0.discard();
 			});
 			ctx.setScreen(() -> null);
 			FakeVows.EXTRA = 0;

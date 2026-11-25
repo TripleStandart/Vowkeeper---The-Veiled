@@ -36,6 +36,7 @@ public final class Upkeep {
 
 	public static void onJoin(ServerPlayer p) {
 		SESSION_START.put(p.getUUID(), System.currentTimeMillis());
+		Server.WORDS_SENT.remove(p.getUUID()); // a fresh login gets the story and candle settings again
 		Store.rites(p.getUUID());
 		// version 0.1.x put little candle displays on the Altar; those are gone now
 		for (ServerLevel l : p.level().getServer().getAllLevels()) Compat.killTag(l, "veiled_candle");

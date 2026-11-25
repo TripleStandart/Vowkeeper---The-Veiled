@@ -286,6 +286,7 @@ public final class LangDe {
 		p("Redstone", "Redstone");
 		p("Lapis", "Lapislazuli");
 		p("Emerald", "Smaragd");
+		p("Too many vows to show here at once.", "Zu viele Gelübde, um sie hier auf einmal zu zeigen.");
 		p("Emeralds", "Smaragde");
 		p("Diamond", "Diamant");
 		p("Diamonds", "Diamanten");
@@ -498,6 +499,7 @@ public final class LangDe {
 		p("Gold Nugget", "Goldklumpen");
 		p("Golden Carrot", "Goldene Karotte");
 		p("Emerald", "Smaragd");
+		p("Too many vows to show here at once.", "Zu viele Gelübde, um sie hier auf einmal zu zeigen.");
 	}
 
 	/** the Litany lines in German, in the same order (and tiers) as the English ones */

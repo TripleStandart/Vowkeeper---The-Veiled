@@ -56,7 +56,11 @@ public final class Store {
 	 * wares. Missing parts are filled in with the built-in ones and written back, so new settings appear after updates.
 	 * @return null if all three were read, or the first problem (shown to whoever typed /veiled reload)
 	 */
+	/** goes up each time the words files are read, so clients get them again */
+	public static volatile int wordsVersion = 0;
+
 	public static String loadWords() {
+		wordsVersion++;
 		String problem = null;
 		Path dir = FabricLoader.getInstance().getConfigDir();
 		try {
