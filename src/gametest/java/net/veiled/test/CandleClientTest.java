@@ -111,6 +111,19 @@ public class CandleClientTest implements FabricClientGameTest {
 			}
 			ctx.takeScreenshot("1-rite-screen");
 
+			step("1b: change a vow's difficulty by clicking its stars on the rite table");
+			ctx.runOnClient(mc -> set(screenOf(mc), "selVow", "testvows|v2"));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("1b-stars-before");
+			// click the 4th star: find it by its tooltip region on the rite table (it sits on the vow card's second line)
+			ctx.runOnClient(mc -> clickStar(screenOf(mc), 4));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("1c-stars-after");
+			if (FakeVows.GRADED.getOrDefault("v2", 0) != 4) throw new AssertionError("clicking the 4th star didn't set the difficulty: " + FakeVows.GRADED);
+			step("difficulty changed to " + FakeVows.GRADED.get("v2"));
+			FakeVows.GRADED.clear();
+			ctx.waitTicks(20);
+
 			step("2: pick the hard vow on the screen and hold Space to chant");
 			ctx.runOnClient(mc -> set(screenOf(mc), "selVow", "testvows|v4"));
 			ctx.waitTicks(10);
@@ -329,6 +342,23 @@ public class CandleClientTest implements FabricClientGameTest {
 				for (var f : c.getDeclaredFields())
 					if (net.minecraft.client.gui.screens.Screen.class.isAssignableFrom(f.getType())) { f.setAccessible(true); return f.get(gui); }
 		} catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+		return null;
+	}
+
+	/** clicks star n on the rite table, through the screen's own click regions (found by their tooltip) */
+	static void clickStar(Object screen, int n) {
+		String want = new String[]{"trivial", "easy", "medium", "hard", "epic"}[n - 1];
+		net.veiled.client.Ui ui = (net.veiled.client.Ui) field(screen, "ui");
+		for (net.veiled.client.Ui.Region r : new java.util.ArrayList<>(ui.regions)) {
+			if (r.tip() != null && !r.tip().isEmpty() && want.equals(r.tip().get(0)) && r.left() != null) { r.left().run(); return; }
+		}
+		throw new AssertionError("no star '" + want + "' on the rite table");
+	}
+
+	static Object field(Object o, String name) {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+			try { var f = c.getDeclaredField(name); f.setAccessible(true); return f.get(o); } catch (ReflectiveOperationException ignored) { }
+		}
 		return null;
 	}
 

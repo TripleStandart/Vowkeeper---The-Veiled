@@ -436,6 +436,7 @@ public class RiteScreen extends Screen {
 					if (v.deadline != null) tip.add(L.f("Deadline in %s", Days.span(v.deadline - now())));
 					if (v.reward > 0) tip.add(v.penalty > 0 ? L.f("Pays %s Favor, a miss costs %s Debt", v.reward, v.penalty) : L.f("Pays %s Favor", v.reward));
 					if (v.bound) tip.add("Kindled: a Vow Candle carries it");
+					tip.add("Pick it to change how hard it is: click the stars on the rite table.");
 					if (v.pledged) tip.add("Carries a pledge");
 					if (!fits) tip.add(v.habit ? "Habits take only a Vigil." : "A Vigil is kept over a habit.");
 					boolean hov = ui.region(x + 1, yy, w - 2, rowH, () -> { selVow = k; resetChant(); offerItem = null; Sfx.play("click", 0.4f, 1.2f); }, null, tip.toArray(new String[0]));
@@ -504,8 +505,18 @@ public class RiteScreen extends Screen {
 					sx += 8;
 				}
 			} else {
-				String l2 = "★".repeat(v.grade) + "  " + (v.habit ? (v.period == null ? L.t("daily") : v.period) : v.deadline != null ? L.f("deadline in %s", Days.span(v.deadline - now())) : L.t("no deadline"));
-				g.text(g.fit(l2, w - 8), x + 4, y + 12, 0xFF5A4A36, false);
+				// five stars you can click to change how hard it is (the same in-game grade as the stars in your book)
+				int sx = x + 4;
+				for (int i = 1; i <= 5; i++) {
+					final int gr = i;
+					final Model.Vow vv = v;
+					boolean hov = ui.region(sx, y + 11, 8, 10, () -> { if (gr != vv.grade) { send("grade", vv.source + "|" + vv.id, gr); Sfx.play("pop", 0.5f, 1f + gr * 0.08f); } }, null,
+						new String[]{"trivial", "easy", "medium", "hard", "epic"}[gr - 1], "Click to change how hard this is (the same stars as in your book). It changes what it pays and costs.");
+					g.text(i <= v.grade ? "★" : "☆", sx, y + 12, hov ? 0xFFB07A10 : i <= v.grade ? 0xFF8A6420 : 0xFF9A8A70, false);
+					sx += 8;
+				}
+				String l2 = (v.habit ? (v.period == null ? L.t("daily") : v.period) : v.deadline != null ? L.f("deadline in %s", Days.span(v.deadline - now())) : L.t("no deadline"));
+				g.text(g.fit(l2, w - 8 - (sx - x)), sx + 4, y + 12, 0xFF5A4A36, false);
 				String l3 = v.reward > 0 ? (v.penalty > 0 ? L.f("Pays %s Favor,  miss: %s Debt", v.reward, v.penalty) : L.f("Pays %s Favor,  can't be missed", v.reward)) : "";
 				g.text(g.fit(l3, w - 8), x + 4, y + 21, 0xFF5A4A36, false);
 			}

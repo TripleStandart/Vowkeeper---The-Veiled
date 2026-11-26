@@ -269,7 +269,7 @@ public final class Server {
 				case "grade" -> {
 					String[] sv = a.arg().split("\\|", 2);
 					VowSource src = Sources.get(sv[0]);
-					if (src != null && sv.length == 2) src.setGrade(p, sv[1], a.num());
+					if (src != null && sv.length == 2) src.setGrade(p, sv[1], a.num()); // the screen is refreshed below
 				}
 				case "kindle" -> kindle(p, s, pr, args(a.arg()));
 				case "pledge" -> pledge(p, s, pr, args(a.arg()));

@@ -28,7 +28,7 @@ public class FakeVows implements VowSource {
 			String id = "v" + g;
 			if (!"open".equals(STATE.getOrDefault(id, "open"))) continue;
 			Model.Vow v = new Model.Vow();
-			v.id = id; v.source = id(); v.title = names[g]; v.group = "today"; v.grade = g;
+			v.id = id; v.source = id(); v.title = names[g]; v.group = "today"; v.grade = GRADED.getOrDefault(id, g);
 			v.weight = g; v.reward = 10 * g; v.penalty = 6 * g;
 			v.deadline = System.currentTimeMillis() + 6 * 3600_000L;
 			out.add(v);
@@ -54,7 +54,10 @@ public class FakeVows implements VowSource {
 		};
 	}
 
-	@Override public void setGrade(ServerPlayer p, String vowId, int grade) { }
+	/** in-game grades set from the rite screen */
+	public static final java.util.Map<String, Integer> GRADED = new java.util.concurrent.ConcurrentHashMap<>();
+
+	@Override public void setGrade(ServerPlayer p, String vowId, int grade) { GRADED.put(vowId, grade); }
 
 	@Override public void grant(ServerPlayer p, Grant g) { GRANTS.add(g); }
 
