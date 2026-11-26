@@ -379,11 +379,19 @@ public class RiteScreen extends Screen {
 		y = top + 5;
 		g.text(g.fit(L.f("THE RITE TABLE  -  %s", e.label.toUpperCase()), w), x, y, DIM, false);
 		y += 11;
-		for (String line : g.wrap(e.tip, w)) {
-			if (y > top + 60) break;
+		// the rite's description gets only the room the table below leaves (vow card, candle line, mantra box);
+		// cut short, it ends in "..." and the whole text shows when you point at it
+		int need = e.flow.equals("kindle") ? 34 + 16 + 64 : e.flow.equals("pledge") ? 34 + 64 : 0;
+		int maxLines = Math.max(1, Math.min(6, need == 0 ? 6 : (bottom - need - 3 - y) / 8));
+		List<String> lines0 = g.wrap(e.tip, w);
+		int y0 = y;
+		for (int i = 0; i < lines0.size() && i < maxLines; i++) {
+			String line = lines0.get(i);
+			if (i == maxLines - 1 && lines0.size() > maxLines) line = g.fit(line + " ...", w);
 			g.textScaled(line, x, y, 0.85f, FAINT, false);
 			y += 8;
 		}
+		if (lines0.size() > maxLines) ui.tip(x, y0, w, y - y0, e.label, e.tip);
 		y += 3;
 		switch (e.flow) {
 			case "kindle", "pledge" -> table(g, e, x, y, w, bottom, dt);
