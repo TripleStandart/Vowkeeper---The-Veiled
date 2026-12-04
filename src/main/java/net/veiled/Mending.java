@@ -57,6 +57,26 @@ public final class Mending {
 			if (job.isEmpty() || !job.get().pos().equals(altar)) continue;
 			if (best == null || rank(v) > rank(best)) best = v;
 		}
+		if (best != null) return best;
+		// no Votary has claimed this altar yet: a nearby Votary without a workplace takes it now
+		for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(altar).inflate(8))) {
+			if (!Compat.isVotary(v) || v.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent()) continue;
+			if (best == null || rank(v) > rank(best)) best = v;
+		}
+		if (best != null) bind(level, best, altar);
+		return best;
+	}
+
+	/** makes the Votary work at this altar */
+	public static void bind(ServerLevel level, Villager v, BlockPos altar) {
+		v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(level.dimension(), altar));
+	}
+
+	/** the nearest Vow Altar within r blocks, or null */
+	public static BlockPos altarNear(ServerLevel level, BlockPos at, int r) {
+		BlockPos best = null;
+		for (BlockPos q : BlockPos.betweenClosed(at.offset(-r, -3, -r), at.offset(r, 3, r)))
+			if (Content.isAltarBlock(level.getBlockState(q)) && (best == null || q.distSqr(at) < best.distSqr(at))) best = q.immutable();
 		return best;
 	}
 

@@ -37,7 +37,7 @@ public class VowCandleBlockEntity extends BlockEntity {
 
 	public List<ItemStack> candles() { return candles; }
 
-	void add(ItemStack st) { if (candles.size() < 4) candles.add(st); }
+	void add(ItemStack st) { if (candles.size() < 5) candles.add(st); }
 
 	ItemStack removeLast() { return candles.isEmpty() ? ItemStack.EMPTY : candles.remove(candles.size() - 1); }
 

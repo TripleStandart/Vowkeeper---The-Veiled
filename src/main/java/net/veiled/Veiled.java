@@ -135,6 +135,8 @@ public class Veiled implements ModInitializer {
 			level.addFreshEntity(v);
 			Server.votary(v.getStringUUID()).devotion = net.veiled.core.Rites.DEVOTION[rank - 1];
 			Store.worldDirty();
+			net.minecraft.core.BlockPos near = Mending.altarNear(level, pos, 8);
+			if (near != null) Mending.bind(level, v, near);
 			Compat.message(p, L.f("A Votary of rank %s stands before you. Give him a Vow Altar to work at (/veiled altar).", rank), 0x8FD27A);
 			return 1;
 		} finally { L.clear(); }
@@ -147,7 +149,10 @@ public class Veiled implements ModInitializer {
 			var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.parse(Store.cfg.altarBlocks.isEmpty() ? "vowkeeper:vow_altar" : Store.cfg.altarBlocks.get(0)));
 			if (block.isEmpty()) { Compat.message(p, "The Vow Altar block wasn't found. Is Vowkeeper installed?", 0xEF7A68); return 0; }
 			var pos = lookSpot(p);
-			Compat.level(p).setBlockAndUpdate(pos, block.get().defaultBlockState());
+			var lvl = Compat.level(p);
+			lvl.setBlockAndUpdate(pos, block.get().defaultBlockState());
+			for (Villager v : lvl.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(pos).inflate(8)))
+				if (Compat.isVotary(v) && v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isEmpty()) { Mending.bind(lvl, v, pos); break; }
 			Compat.message(p, "A Vow Altar is placed. A Votary nearby will take it as his workplace.", 0x8FD27A);
 			return 1;
 		} finally { L.clear(); }
