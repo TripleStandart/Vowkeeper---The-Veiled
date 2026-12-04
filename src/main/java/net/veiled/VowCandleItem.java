@@ -100,7 +100,7 @@ public class VowCandleItem extends Item {
 		}
 		if (altar) {
 			String why = null;
-			else if (player != null && !player.getUUID().toString().equals(d.owner())) why = "This candle carries someone else's vow.";
+			if (player != null && !player.getUUID().toString().equals(d.owner())) why = "This candle carries someone else's vow.";
 			else if (!level.isClientSide() && !CandleLedger.burning(st)) why = "Its vow is over. Kindle a new one first.";
 			if (why != null) {
 				if (!level.isClientSide() && player instanceof ServerPlayer sp) Compat.actionBar(sp, why, 0xEF7A68);
