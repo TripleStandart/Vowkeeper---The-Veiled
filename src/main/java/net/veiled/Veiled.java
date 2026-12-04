@@ -126,8 +126,8 @@ public class Veiled implements ModInitializer {
 		try {
 			var level = Compat.level(p);
 			var pos = lookSpot(p);
-			Villager v = net.minecraft.world.entity.EntityType.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-			if (v == null) return 0;
+			var made = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("villager")).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			if (!(made instanceof Villager v)) return 0;
 			var prof = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION).getOrThrow(Content.VOTARY_KEY);
 			v.setVillagerData(v.getVillagerData().withProfession(prof).withLevel(rank));
 			v.setVillagerXp(1);

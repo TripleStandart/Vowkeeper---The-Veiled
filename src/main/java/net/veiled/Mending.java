@@ -98,7 +98,7 @@ public final class Mending {
 			BlockPos altar = (BlockPos) o[0];
 			Villager v = votaryAt(level, altar);
 			ItemStack st = p.getMainHandItem();
-			if (v == null || !CandleLedger.isCandle(st) || CandleLedger.data(st).kindled() || p.distanceToSqr(altar.getCenter()) > 10 * 10) {
+			if (v == null || !CandleLedger.isCandle(st) || CandleLedger.data(st).kindled() || p.distanceToSqr(altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5) > 10 * 10) {
 				Compat.actionBar(p, "The mending was broken off.", 0xEF7A68);
 				return;
 			}
