@@ -517,8 +517,8 @@ public final class LangDe {
 		p("Fewer", "Weniger");
 		p("More", "Mehr");
 		p("Offer", "Opfern");
-		p("Shift: 10 at a time.", "Umschalt: jeweils 10.");
-		p("Shift: 10 at a time. From 20 he may also strengthen the candle.", "Umschalt: jeweils 10. Ab 20 kann er die Kerze auch stärken.");
+		p("Right-click: 10 at a time.", "Rechtsklick: jeweils 10.");
+		p("Right-click: 10 at a time. From 20 he may also strengthen the candle.", "Rechtsklick: jeweils 10. Ab 20 kann er die Kerze auch stärken.");
 		p("The emeralds are his whatever comes of it.", "Die Smaragde gehören ihm, was auch immer daraus wird.");
 		p("Lift the bad bond (%s %%): %s %% chance", "Schlechte Bindung lösen (%s %%): %s %% Chance");
 		p("Its bond isn't bad: nothing to lift.", "Ihre Bindung ist nicht schlecht: nichts zu lösen.");

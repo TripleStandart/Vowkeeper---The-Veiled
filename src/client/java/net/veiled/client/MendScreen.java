@@ -71,8 +71,8 @@ public class MendScreen extends Screen {
 		int[] c = chances();
 		g.text(L.f("Offer: %s emeralds (you carry %s)", emeralds, info.emeralds), x, y, 0xFFE8DCC0, false);
 		int bx = x + w - 60;
-		boolean m = ui.region(bx, y - 2, 14, 12, () -> emeralds = Math.max(0, emeralds - (shift() ? 10 : 1)), null, "Fewer", "Shift: 10 at a time.");
-		boolean p = ui.region(bx + 16, y - 2, 14, 12, () -> emeralds = Math.min(Math.min(64, info.emeralds), emeralds + (shift() ? 10 : 1)), null, "More", "Shift: 10 at a time. From 20 he may also strengthen the candle.");
+		boolean m = ui.region(bx, y - 2, 14, 12, () -> emeralds = Math.max(0, emeralds - 1), () -> emeralds = Math.max(0, emeralds - 10), "Fewer", "Right-click: 10 at a time.");
+		boolean p = ui.region(bx + 16, y - 2, 14, 12, () -> emeralds = Math.min(Math.min(64, info.emeralds), emeralds + 1), () -> emeralds = Math.min(Math.min(64, info.emeralds), emeralds + 10), "More", "Right-click: 10 at a time. From 20 he may also strengthen the candle.");
 		g.rect(bx, y - 2, 14, 12, m ? 0xFF4A3A20 : 0xFF2A2030); g.textCentered("-", bx + 7, y, 0xFFFFD86A, false);
 		g.rect(bx + 16, y - 2, 14, 12, p ? 0xFF4A3A20 : 0xFF2A2030); g.textCentered("+", bx + 23, y, 0xFFFFD86A, false);
 		y += 14;
@@ -144,10 +144,6 @@ public class MendScreen extends Screen {
 			for (String s : outcome()) { g.textCentered(s, width / 2, yy, result.repaired || result.improved ? 0xFF8FD27A : 0xFFEF7A68, true); yy += 13; }
 			g.textCentered("Click anywhere to close.", width / 2, height - 20, 0xFF9A8F78, false);
 		}
-	}
-
-	static boolean shift() {
-		return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT);
 	}
 
 	static void send(String action, int num) {
