@@ -77,10 +77,14 @@ public class Veiled implements ModInitializer {
 				ServerPlayer p = c.getSource().getPlayerOrException();
 				if (!testAllowed(p)) return 0;
 				String problem = Store.loadWords();
-				Compat.message(p, problem == null ? "The Veiled re-read its story, candles and Vesper files." : "Couldn't read " + problem, problem == null ? 0x8FD27A : 0xEF7A68);
+				Compat.message(p, problem == null ? "The Veiled re-read its story, candles and Vesper files." : L.f("Couldn't read %s", problem), problem == null ? 0x8FD27A : 0xEF7A68);
 				return problem == null ? 1 : 0;
 			}))
 			// Vesper comes now, as if for a candle of this level
+			// summons a Votary villager / places a Vow Altar where you look
+			.then(Commands.literal("votary").executes(c -> votaryCmd(c.getSource().getPlayerOrException(), 3))
+				.then(Commands.argument("rank", IntegerArgumentType.integer(1, 5)).executes(c -> votaryCmd(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "rank")))))
+			.then(Commands.literal("altar").executes(c -> altarCmd(c.getSource().getPlayerOrException())))
 			.then(Commands.literal("vesper").executes(c -> vesperCmd(c.getSource().getPlayerOrException(), 3))
 				.then(Commands.argument("level", IntegerArgumentType.integer(1, 5)).executes(c -> vesperCmd(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "level")))))
 			// tries a boon or toll: /veiled boon <1-5 difficulty> <1-5 level> [altar|elsewhere|missed|lost]
@@ -105,6 +109,47 @@ public class Veiled implements ModInitializer {
 			boolean ok = Vesper.summon(p, level, "test", true);
 			if (!ok) Compat.message(p, "No open spot near you for Vesper.", 0xEF7A68);
 			return ok ? 1 : 0;
+		} finally { L.clear(); }
+	}
+
+	/** the block face you look at (up to 20 blocks), or the spot 3 blocks ahead */
+	static net.minecraft.core.BlockPos lookSpot(ServerPlayer p) {
+		var hit = p.pick(20, 0, false);
+		if (hit instanceof net.minecraft.world.phys.BlockHitResult b && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
+			return b.getBlockPos().relative(b.getDirection());
+		return net.minecraft.core.BlockPos.containing(p.getEyePosition().add(p.getLookAngle().scale(3)));
+	}
+
+	static int votaryCmd(ServerPlayer p, int rank) {
+		if (!testAllowed(p)) return 0;
+		L.use(Compat.lang(p));
+		try {
+			var level = Compat.level(p);
+			var pos = lookSpot(p);
+			Villager v = net.minecraft.world.entity.EntityType.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			if (v == null) return 0;
+			var prof = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION).getOrThrow(Content.VOTARY_KEY);
+			v.setVillagerData(v.getVillagerData().withProfession(prof).withLevel(rank));
+			v.setVillagerXp(1);
+			v.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getYRot() + 180, 0);
+			level.addFreshEntity(v);
+			Server.votary(v.getStringUUID()).devotion = net.veiled.core.Rites.DEVOTION[rank - 1];
+			Store.worldDirty();
+			Compat.message(p, L.f("A Votary of rank %s stands before you. Give him a Vow Altar to work at (/veiled altar).", rank), 0x8FD27A);
+			return 1;
+		} finally { L.clear(); }
+	}
+
+	static int altarCmd(ServerPlayer p) {
+		if (!testAllowed(p)) return 0;
+		L.use(Compat.lang(p));
+		try {
+			var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.parse(Store.cfg.altarBlocks.isEmpty() ? "vowkeeper:vow_altar" : Store.cfg.altarBlocks.get(0)));
+			if (block.isEmpty()) { Compat.message(p, "The Vow Altar block wasn't found. Is Vowkeeper installed?", 0xEF7A68); return 0; }
+			var pos = lookSpot(p);
+			Compat.level(p).setBlockAndUpdate(pos, block.get().defaultBlockState());
+			Compat.message(p, "A Vow Altar is placed. A Votary nearby will take it as his workplace.", 0x8FD27A);
+			return 1;
 		} finally { L.clear(); }
 	}
 

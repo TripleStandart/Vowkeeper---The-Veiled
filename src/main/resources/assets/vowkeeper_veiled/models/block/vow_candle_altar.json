@@ -3,7 +3,10 @@
  "textures": {
   "particle": "vowkeeper_veiled:block/vow_candle_wax",
   "wax": "vowkeeper_veiled:block/vow_candle_wax",
-  "wick": "vowkeeper_veiled:block/vow_candle_wick"
+  "wick": "vowkeeper_veiled:block/vow_candle_wick",
+  "flame": "vowkeeper_veiled:block/vow_candle_flame",
+  "ritual": "vowkeeper_veiled:block/vow_candle_flame_ritual",
+  "pentagram": "vowkeeper_veiled:block/pentagram"
  },
  "elements": [
   {
@@ -76,7 +79,6 @@
       3
      ],
      "texture": "#wax",
-     "cullface": "down",
      "tintindex": 0
     }
    }

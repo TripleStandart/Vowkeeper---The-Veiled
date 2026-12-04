@@ -10,7 +10,8 @@
   "entrypoints": {
     "main": ["net.veiled.Veiled"],
     "client": ["net.veiled.client.VeiledClient"],
-    "jade": ["net.veiled.client.compat.VeiledJade"]
+    "jade": ["net.veiled.client.compat.VeiledJade"],
+    "modmenu": ["net.veiled.client.compat.VeiledModMenu"]
   },
   "depends": {
     "fabricloader": ">=0.19.5",

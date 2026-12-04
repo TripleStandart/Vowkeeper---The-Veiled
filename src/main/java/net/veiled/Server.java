@@ -44,6 +44,42 @@ public final class Server {
 
 	static final Map<UUID, Session> SESSIONS = new HashMap<>();
 
+	// ------------------------------------------------------------------ the figure stands still while you talk to it
+
+	static final net.minecraft.resources.Identifier STILL = Compat.id("still_for_rite");
+
+	/**
+	 * Every tick: each figure someone is talking to stands still and faces them (so a long typed mantra can't end with
+	 * the figure wandered off), and a figure nobody talks to any more walks on again.
+	 */
+	static void holdFigures() {
+		java.util.Set<Entity> talking = new java.util.HashSet<>();
+		for (var e : SESSIONS.entrySet()) {
+			Session s = e.getValue();
+			if (s.entity == null || !s.entity.isAlive()) continue;
+			talking.add(s.entity);
+			if (s.entity instanceof net.minecraft.world.entity.Mob m) {
+				m.getNavigation().stop();
+				var speed = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+				if (speed != null && speed.getModifier(STILL) == null)
+					speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(STILL, -1.0,
+						net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				ServerPlayer p = m.level().getServer() == null ? null : m.level().getServer().getPlayerList().getPlayer(e.getKey());
+				if (p != null) m.getLookControl().setLookAt(p, 30f, 30f);
+				HELD.add(m);
+			}
+		}
+		for (var it = HELD.iterator(); it.hasNext(); ) {
+			var m = it.next();
+			if (talking.contains(m) && m.isAlive()) continue;
+			var speed = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+			if (speed != null) speed.removeModifier(STILL);
+			it.remove();
+		}
+	}
+
+	static final java.util.Set<net.minecraft.world.entity.Mob> HELD = new java.util.HashSet<>();
+
 	static ZoneId zone() { return ZoneId.systemDefault(); }
 
 	static String today() { return Days.dayKey(System.currentTimeMillis(), Store.cfg.dayRolloverHour, zone()); }
@@ -256,8 +292,10 @@ public final class Server {
 	static void act0(ServerPlayer p, Net.Act a) {
 		Session s = SESSIONS.get(p.getUUID());
 		if (a.action().equals("close_screen")) { SESSIONS.remove(p.getUUID()); return; }
+		if (a.action().equals("mend")) { Mending.offer(p, a.num()); return; }
+		if (a.action().equals("mend_cancel")) { Mending.OPEN.remove(p.getUUID()); return; }
 		if (s == null) return;
-		if (s.entity == null || !s.entity.isAlive() || s.entity.level() != p.level() || s.entity.distanceToSqr(p) > 10 * 10) {
+		if (s.entity == null || !s.entity.isAlive() || s.entity.level() != p.level() || s.entity.distanceToSqr(p) > 16 * 16) {
 			SESSIONS.remove(p.getUUID());
 			deny(p, "You've walked too far away.");
 			return;
@@ -311,6 +349,7 @@ public final class Server {
 		if (id == null) return null;
 		Model.Kindled k = new Model.Kindled();
 		k.candle = id; k.vow = v.id; k.source = v.source; k.title = Litany.clean(v.title); k.grade = v.grade;
+		k.habit = v.habit; k.roundStart = v.roundStart; k.roundEnd = v.roundEnd;
 		k.level = CandleLedger.state(id).level;
 		k.at = System.currentTimeMillis(); k.typed = typed; k.rain = rain; k.deadline = v.deadline;
 		k.power = Litany.power(pr.opening, pr.closing);

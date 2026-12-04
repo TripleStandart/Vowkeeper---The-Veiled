@@ -226,7 +226,10 @@ public final class RitesChecks {
 		check("habits only vigil", Rites.check(Rites.VOTIVE, habit, 5, NOW, true, pr, today, week) != null);
 
 		// binding limits
-		check("habits can't be kindled", Rites.checkKindle(habit, new Model.PlayerRites(), 2, 1, false) != null);
+		habit.due = true;
+		check("a habit due today can be kindled (one round)", Rites.checkKindle(habit, new Model.PlayerRites(), 2, 1, false) == null);
+		habit.due = false;
+		check("a habit not due today can't", Rites.checkKindle(habit, new Model.PlayerRites(), 2, 1, false) != null);
 
 		// ember dates (rollover 4:00)
 		long ember0 = Rites.emberUntil(0, NOW, Z, 4, null);
@@ -366,6 +369,27 @@ public final class RitesChecks {
 		VesperDeals.Deal tot = vt.deals.stream().filter(x -> "minecraft:totem_of_undying".equals(x.id)).findFirst().get();
 		eq("totem at level I, top price 12 less 5 %", 11, VesperDeals.price(vt, tot, 1, 0.999));
 		eq("totem at level V, lowest price 8 less 25 %", 6, VesperDeals.price(vt, tot, 5, 0.0));
+
+		// ---- candle names (0.4.0)
+		eq("first name: +2 + level, safe", 5, Kindle.rename(3, 0, 0, 0.99)[0]);
+		eq("second name, lucky: level 3 x 2 / 2 = +3", 8, Kindle.rename(3, 1, 5, 0.10)[0]);
+		eq("second name, unlucky: -ceil(3 x 1.25) = -4", 1, Kindle.rename(3, 1, 5, 0.90)[0]);
+		eq("fifth name at level V, unlucky: m = 13, -17", -12, Kindle.rename(5, 4, 5, 0.9)[0]);
+		eq("bond capped at +40", 40, Kindle.rename(5, 9, 38, 0.1)[0]);
+		eq("bond on the Altar counts whole", 6, Kindle.bondPct(6, true));
+		eq("bond elsewhere counts half", 3, Kindle.bondPct(6, false));
+		eq("kept with +10 bond on the Altar, level I: 15 + 10 = 25 % of 40", 10, Kindle.kept(1, true, 0, false, false, 10, 40).favor);
+		eq("a bad bond never takes the share below 1 %", 1, Kindle.kept(1, false, 0, false, false, -40, 100).pct);
+
+		// ---- mending at the Votary's altar (0.4.0)
+		eq("Celebrant, 10 emeralds, a bad bond: 25 + 20 = 45 %", 45, Kindle.mendChances(3, 10, 2, -5)[0]);
+		eq("nothing to mend on a good bond", 0, Kindle.mendChances(5, 10, 2, 4)[0]);
+		eq("no strengthening under 20 emeralds", 0, Kindle.mendChances(5, 19, 2, 0)[1]);
+		eq("Oracle, 30 emeralds: 5 + 10 + 10 = 25 %", 25, Kindle.mendChances(5, 30, 2, 0)[1]);
+		eq("repair capped at 95 %", 95, Kindle.mendChances(5, 64, 1, -3)[0]);
+		eq("mended: the bad bond is lifted", 0, Kindle.mend(3, 10, 2, -5, 0.1, 0.9)[0]);
+		eq("mended and strengthened at level IV: +5", 5, Kindle.mend(5, 30, 4, -5, 0.1, 0.1)[0]);
+		eq("failed: the bond stays", -5, Kindle.mend(3, 10, 2, -5, 0.99, 0.99)[0]);
 
 		// ---- story file (0.3.0)
 		Story st = Story.defaults();

@@ -58,6 +58,11 @@ public class VowCandleItem extends Item {
 			String when = d.deadline() > 0 ? L.f("Deadline in %s", Days.span(d.deadline() - System.currentTimeMillis())) : L.t("No deadline");
 			out.accept(Component.literal(when).withColor(0xB3A787));
 		}
+		if (d.renames() > 0)
+			out.accept(Component.literal(L.f("Its name's bond: %s%s %% on kept vows (named %s times)", d.bond() >= 0 ? "+" : "", d.bond(), d.renames()))
+				.withColor(d.bond() >= 0 ? 0xC9A2FF : 0xEF7A68));
+		out.accept(Component.literal(d.renames() == 0 ? L.t("Name it on an anvil: the first name binds it and its vows pay more.")
+			: L.t("Another name is a gamble: the bond may grow, or fall a little more often and a little harder.")).withColor(0x9A8F78));
 		out.accept(Component.literal(L.t("On a Vow Altar when it's kept: full effect, +1 level. Elsewhere: half.")).withColor(0x8FD27A));
 		out.accept(Component.literal(L.t("Missed: on the Altar it loses a level; anywhere else it is lost.")).withColor(0xEF7A68));
 	}
@@ -73,7 +78,9 @@ public class VowCandleItem extends Item {
 		CandleData d = CandleLedger.data(st);
 
 		// another candle on a candle cluster (not on the Altar), up to four
-		if (clicked.is(Content.VOW_CANDLE_BLOCK) && !clicked.getValue(VowCandleBlock.ON_ALTAR) && clicked.getValue(VowCandleBlock.CANDLES) < 4) {
+		boolean fifth = clicked.is(Content.VOW_CANDLE_BLOCK) && clicked.getValue(VowCandleBlock.CANDLES) == 4 && !d.kindled()
+			&& level.getBlockEntity(pos) instanceof VowCandleBlockEntity be4 && !be4.anyKindled();
+		if (clicked.is(Content.VOW_CANDLE_BLOCK) && !clicked.getValue(VowCandleBlock.ON_ALTAR) && (clicked.getValue(VowCandleBlock.CANDLES) < 4 || fifth)) {
 			if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VowCandleBlockEntity be) {
 				be.add(st.copyWithCount(1));
 				level.setBlock(pos, VowCandleBlock.stateFor(clicked, be), 3);
@@ -86,9 +93,13 @@ public class VowCandleItem extends Item {
 		boolean altar = face == Direction.UP && Content.isAltarBlock(clicked);
 		BlockPos target = altar ? pos.above() : clicked.canBeReplaced() ? pos : pos.relative(face);
 		if (!level.getBlockState(target).canBeReplaced()) return InteractionResult.FAIL;
+		if (altar && !d.kindled()) {
+			// a blank candle on a Vow Altar: ask the Votary who works there to mend it
+			if (!level.isClientSide() && player instanceof ServerPlayer sp) Mending.start(sp, pos);
+			return InteractionResult.SUCCESS;
+		}
 		if (altar) {
 			String why = null;
-			if (!d.kindled()) why = "Only a candle that carries a vow burns on the Altar.";
 			else if (player != null && !player.getUUID().toString().equals(d.owner())) why = "This candle carries someone else's vow.";
 			else if (!level.isClientSide() && !CandleLedger.burning(st)) why = "Its vow is over. Kindle a new one first.";
 			if (why != null) {
@@ -101,7 +112,7 @@ public class VowCandleItem extends Item {
 			.setValue(VowCandleBlock.LIT_1, d.kindled());
 		if (!place.canSurvive(level, target)) return InteractionResult.FAIL;
 		if (!level.isClientSide()) {
-			level.setBlock(target, place, 3);
+			level.setBlock(target, place.setValue(VowCandleBlock.DROP, VowCandleBlock.drop(level, target, altar)), 3);
 			if (level.getBlockEntity(target) instanceof VowCandleBlockEntity be) {
 				be.add(st.copyWithCount(1));
 				level.setBlock(target, VowCandleBlock.stateFor(level.getBlockState(target), be), 3);

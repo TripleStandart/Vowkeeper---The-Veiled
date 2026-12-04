@@ -3,7 +3,8 @@
   {
    "when": {
     "candles": "1",
-    "on_altar": "false"
+    "on_altar": "false",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_1"
@@ -13,7 +14,8 @@
    "when": {
     "candles": "1",
     "on_altar": "false",
-    "lit_1": "true"
+    "lit_1": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_1_1"
@@ -22,7 +24,8 @@
   {
    "when": {
     "candles": "2",
-    "on_altar": "false"
+    "on_altar": "false",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_2"
@@ -32,7 +35,8 @@
    "when": {
     "candles": "2",
     "on_altar": "false",
-    "lit_1": "true"
+    "lit_1": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_2_1"
@@ -42,7 +46,8 @@
    "when": {
     "candles": "2",
     "on_altar": "false",
-    "lit_2": "true"
+    "lit_2": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_2_2"
@@ -51,7 +56,8 @@
   {
    "when": {
     "candles": "3",
-    "on_altar": "false"
+    "on_altar": "false",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_3"
@@ -61,7 +67,8 @@
    "when": {
     "candles": "3",
     "on_altar": "false",
-    "lit_1": "true"
+    "lit_1": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_3_1"
@@ -71,7 +78,8 @@
    "when": {
     "candles": "3",
     "on_altar": "false",
-    "lit_2": "true"
+    "lit_2": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_3_2"
@@ -81,7 +89,8 @@
    "when": {
     "candles": "3",
     "on_altar": "false",
-    "lit_3": "true"
+    "lit_3": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_3_3"
@@ -90,7 +99,8 @@
   {
    "when": {
     "candles": "4",
-    "on_altar": "false"
+    "on_altar": "false",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_4"
@@ -100,7 +110,8 @@
    "when": {
     "candles": "4",
     "on_altar": "false",
-    "lit_1": "true"
+    "lit_1": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_4_1"
@@ -110,7 +121,8 @@
    "when": {
     "candles": "4",
     "on_altar": "false",
-    "lit_2": "true"
+    "lit_2": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_4_2"
@@ -120,7 +132,8 @@
    "when": {
     "candles": "4",
     "on_altar": "false",
-    "lit_3": "true"
+    "lit_3": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_4_3"
@@ -130,7 +143,8 @@
    "when": {
     "candles": "4",
     "on_altar": "false",
-    "lit_4": "true"
+    "lit_4": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_4_4"
@@ -138,7 +152,27 @@
   },
   {
    "when": {
-    "on_altar": "true"
+    "candles": "5",
+    "drop": "0"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "0"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_altar"
@@ -147,10 +181,1327 @@
   {
    "when": {
     "on_altar": "true",
-    "lit_1": "true"
+    "lit_1": "true",
+    "drop": "0"
    },
    "apply": {
     "model": "vowkeeper_veiled:block/vow_candle_flame_altar"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d1"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d1"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "1"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d1"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d2"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d2"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "2"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d2"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d3"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d3"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "3"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d3"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d4"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d4"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "4"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d4"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d5"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d5"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "5"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d5"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d6"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d6"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "6"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d6"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_1_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "1",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_1_1_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_2_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_1_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "2",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_2_2_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_3_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_1_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_2_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "3",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_3_3_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_4_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_1_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_2": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_2_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_3": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_3_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "4",
+    "on_altar": "false",
+    "lit_4": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_4_4_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_5_d7"
+   }
+  },
+  {
+   "when": {
+    "candles": "5",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_5_d7"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_altar_d7"
+   }
+  },
+  {
+   "when": {
+    "on_altar": "true",
+    "lit_1": "true",
+    "drop": "7"
+   },
+   "apply": {
+    "model": "vowkeeper_veiled:block/vow_candle_flame_altar_d7"
    }
   }
  ]

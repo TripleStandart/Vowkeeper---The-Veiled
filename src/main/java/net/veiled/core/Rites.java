@@ -263,7 +263,7 @@ public final class Rites {
 		if (heldLevel <= 0) return "Hold a Vow Candle in your hand to kindle a vow.";
 		if (heldKindled) return "This candle already carries a vow.";
 		if (v == null) return "Pick a vow first.";
-		if (v.habit) return "Habits are kept with a Vigil, not a candle.";
+		if (v.habit && !v.due) return "This habit isn't due today.";
 		Model.Kindled k = pr.kindled.get(v.source + "|" + v.id);
 		if (k != null && "open".equals(k.state)) return "A candle already carries this vow.";
 		if (v.grade <= 0) return "Say how hard it is first.";

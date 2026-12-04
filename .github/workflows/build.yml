@@ -26,6 +26,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      - name: Check that every text has German
+        run: python3 tools/audit_german.py
+
       - name: Build and run the rule checks
         run: ./gradlew :build --stacktrace
 

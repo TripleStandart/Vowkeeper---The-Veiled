@@ -12,5 +12,7 @@
   "item.vowkeeper_veiled.vow_candle.kindled": "Entzündete Gelübdekerze %s",
   "block.vowkeeper_veiled.vow_candle": "Gelübdekerze",
   "config.jade.plugin_vowkeeper_veiled.vow_candle": "Gelübdekerzen",
-  "entity.vowkeeper_veiled.vesper": "Vesper, die Verhüllte Händlerin"
+  "entity.vowkeeper_veiled.vesper": "Vesper, die Verhüllte Händlerin",
+  "item.vowkeeper_veiled.pilgrim_compass": "Kompass des Pilgers",
+  "item.vowkeeper_veiled.pilgrim_compass.tip": "Zeigt auf den verhüllten Pilger, wenn er da ist. Wenn nicht, zeigt er in die Ferne: Geh in diese Richtung, und nach einem langen Weg tritt er dir vielleicht entgegen."
 }

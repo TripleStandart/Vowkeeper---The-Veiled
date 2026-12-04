@@ -408,6 +408,9 @@ public class RiteScreen extends Screen {
 
 	boolean wantsHabit() { return rite.equals(Rites.VIGIL); }
 
+	/** a candle carries a vow or one round of a habit; the Vigil takes only habits; other pledges only vows */
+	boolean fits(Model.Vow v) { return rite.equals(Rites.KINDLE) || v.habit == wantsHabit(); }
+
 	void vowList(Gfx g, int x, int y, int w, int h) {
 		g.rect(x, y, w, h, panel());
 		g.outline(x, y, w, h, 0xFF3A2A3C);
@@ -437,7 +440,7 @@ public class RiteScreen extends Screen {
 					Model.Vow v = (Model.Vow) r[1];
 					String k = v.source + "|" + v.id;
 					boolean sel = k.equals(selVow);
-					boolean fits = v.habit == wantsHabit();
+					boolean fits = fits(v);
 					List<String> tip = new ArrayList<>();
 					tip.add(Litany.clean(v.title));
 					tip.add(v.grade > 0 ? L.f("Difficulty %s of 5", v.grade) : L.t("No difficulty yet"));
@@ -446,7 +449,7 @@ public class RiteScreen extends Screen {
 					if (v.bound) tip.add("Kindled: a Vow Candle carries it");
 					tip.add("Pick it to change how hard it is: click the stars on the rite table.");
 					if (v.pledged) tip.add("Carries a pledge");
-					if (!fits) tip.add(v.habit ? "Habits take only a Vigil." : "A Vigil is kept over a habit.");
+					if (!fits) tip.add(v.habit ? "Habits take a candle or a Vigil, not this pledge." : "A Vigil is kept over a habit.");
 					boolean hov = ui.region(x + 1, yy, w - 2, rowH, () -> { selVow = k; resetChant(); offerItem = null; Sfx.play("click", 0.4f, 1.2f); }, null, tip.toArray(new String[0]));
 					if (sel) g.rect(x + 2, yy, w - 4, rowH, 0xFF3A2840);
 					else if (hov) g.rect(x + 2, yy, w - 4, rowH, 0xFF2A2030);
@@ -492,7 +495,7 @@ public class RiteScreen extends Screen {
 
 	void table(Gfx g, Entry e, int x, int y, int w, int bottom, float dt) {
 		Model.Vow v = selected();
-		if (v != null && v.habit != wantsHabit()) v = null;
+		if (v != null && !fits(v)) v = null;
 		boolean kindle = e.flow.equals("kindle");
 		// the vow card
 		if (v == null) {

@@ -36,6 +36,12 @@ public final class Store {
 	static final Set<UUID> DIRTY = new HashSet<>();
 	static boolean worldDirty;
 
+	/** writes config/vowkeeper_veiled.json (the settings screen changes it) */
+	public static void saveConfig() {
+		try { Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("vowkeeper_veiled.json"), PRETTY.toJson(cfg)); }
+		catch (Exception e) { Veiled.LOG.error("Couldn't save the settings", e); }
+	}
+
 	public static void loadConfig() {
 		Path p = FabricLoader.getInstance().getConfigDir().resolve("vowkeeper_veiled.json");
 		try {

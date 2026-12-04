@@ -55,6 +55,7 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	clientCompileOnly "maven.modrinth:jade:${project.jade_version}"
+	clientCompileOnly "maven.modrinth:modmenu:21.0.0"
 
 	compileOnly vowkeeperJar
 	clientCompileOnly vowkeeperJar

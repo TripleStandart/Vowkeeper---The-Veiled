@@ -26,6 +26,7 @@ final class CandleTints {
 		List<BlockTintSource> list = new ArrayList<>();
 		for (int i = 0; i < 4; i++) list.add(new One(i));
 		for (int i = 0; i < 4; i++) list.add(new Flame(i)); // tint index 4..7: the flame of candle 1..4
+		list.add(new One(4)); // tint index 8: the wax of the pentagram's fifth candle
 		BlockColorRegistry.register(list, Content.VOW_CANDLE_BLOCK);
 	}
 

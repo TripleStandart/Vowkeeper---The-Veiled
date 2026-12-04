@@ -32,6 +32,9 @@ public final class Model {
 		public boolean habit;
 		/** habits: "daily", "3 times a week" ... */
 		public String period;
+		/** habits: whether it's due today (a daily habit), and the day its current round ends (day key) */
+		public boolean due = true;
+		public String roundStart, roundEnd;
 		/** made in the game (stand-alone mod): when; 0 = not made in the game */
 		public long createdAt;
 		/** set by the add-on for the screen */
@@ -51,6 +54,9 @@ public final class Model {
 	public static class Kindled {
 		public String candle, vow, source, title;
 		public int grade;
+		/** a habit: the candle carries one round of it (today, or this week/month), from roundStart to roundEnd (day keys) */
+		public boolean habit;
+		public String roundStart, roundEnd;
 		/** the candle's level when the vow was kindled */
 		public int level;
 		public long at;
@@ -87,6 +93,8 @@ public final class Model {
 		/** the Altar it burns on, or null */
 		public Pos altar;
 		public long changed;
+		/** what the candle's name adds to a kept vow (%), copied from the item */
+		public int bond;
 	}
 
 	/** a pledge on one vow */
@@ -165,6 +173,12 @@ public final class Model {
 		public String lastVisitDay, rolledDay;
 		public int visits;
 		public Visit visit;
+		/** the in-game day (world ticks / 24000) the Pilgrim last came, for the "often" and "daily" settings */
+		public long lastVisitGameDay = -100;
+		/** the Pilgrim's Compass: where it points when he isn't here, how far away that was when it was picked, the day it brought him */
+		public Integer lureX, lureZ;
+		public double lureStart;
+		public String compassDay;
 		/** Vesper stays away until then (a missed epic candle) */
 		public long shunUntil;
 		/** the real day she last came (at most once a day) */

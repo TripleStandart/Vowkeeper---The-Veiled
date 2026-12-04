@@ -63,7 +63,15 @@ public final class VeiledBridge implements VowSource {
 			m.grade = h.grade;
 			m.weight = Grading.habitWeight(Math.max(h.grade, 0));
 			m.reward = h.reward;
+			m.penalty = h.period == null ? h.penaltyEach : h.debtIfMissed;
 			m.period = h.periodText == null ? "daily" : h.periodText;
+			// one round of it can be carried by a candle: today (daily), or the current period
+			String today = ServerState.today(d);
+			m.due = h.period != null || h.dueToday;
+			m.roundStart = h.period == null ? today : (h.periodStart == null ? today : h.periodStart);
+			m.roundEnd = h.period == null ? today : (h.periodFinish == null ? today : h.periodFinish);
+			try { m.deadline = net.veiled.core.Days.endOfDay(m.roundEnd, ServerState.cfg.dayRolloverHour, java.time.ZoneId.systemDefault()); }
+			catch (RuntimeException ignored) { }
 			out.add(m);
 		}
 		return out;
@@ -246,6 +254,39 @@ public final class VeiledBridge implements VowSource {
 	public boolean keptToday(ServerPlayer p) {
 		ServerState.PD d = pd(p);
 		return ServerState.today(d).equals(d.L.comboDay) && d.L.combo > 0;
+	}
+
+	@Override
+	public Status habitStatus(ServerPlayer p, String habitId, String roundStart, String roundEnd) {
+		ServerState.PD d = pd(p);
+		if (d.data == null) return Status.OPEN;
+		View v = ServerState.view(p, d);
+		View.HabitRow h = null;
+		for (View.HabitRow x : v.habits) if (x.id.equals(habitId)) { h = x; break; }
+		if (h == null) return Status.GONE;
+		String today = ServerState.today(d);
+		int pen = h.period == null ? h.penaltyEach : h.debtIfMissed;
+		long now = System.currentTimeMillis();
+		if (h.period == null) {
+			// a daily habit: the round is one day
+			if (roundEnd.equals(today)) return h.keptToday ? new Status("kept", h.reward, pen, now) : Status.OPEN;
+			int i = h.days.indexOf(roundEnd);
+			if (i < 0) return today.compareTo(roundEnd) > 0 ? new Status("missed", 0, pen, 0) : Status.OPEN;
+			return ok(h, i) ? new Status("kept", h.reward, pen, now) : new Status("missed", 0, pen, 0);
+		}
+		// weekly, monthly, every few days: the round is the period the candle was kindled in
+		if (today.compareTo(roundEnd) <= 0) return h.done >= Math.max(1, h.goal) ? new Status("kept", h.reward, pen, now) : Status.OPEN;
+		int kept = 0;
+		for (int i = 0; i < h.days.size(); i++) {
+			String day = h.days.get(i);
+			if (day != null && day.compareTo(roundStart) >= 0 && day.compareTo(roundEnd) <= 0 && ok(h, i)) kept++;
+		}
+		return kept >= Math.max(1, h.goal) ? new Status("kept", h.reward, pen, now) : new Status("missed", 0, pen, 0);
+	}
+
+	private static boolean ok(View.HabitRow h, int i) {
+		double val = i < h.values.size() && h.values.get(i) != null ? h.values.get(i) : 0;
+		return h.target > 0 ? val >= h.target : val > 0;
 	}
 
 	@Override

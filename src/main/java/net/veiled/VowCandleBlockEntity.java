@@ -1,5 +1,11 @@
 package net.veiled;
 
+import net.minecraft.server.level.ServerPlayer;
+
+import net.veiled.core.Model;
+
+import net.veiled.core.L;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -53,7 +59,12 @@ public class VowCandleBlockEntity extends BlockEntity {
 	}
 
 	/** every two seconds: follow the server's book (vows over, levels changed, candles lost) */
+	/** the pentagram ritual: ticks since it was lit (0 = none), and who lit it */
+	int ritual;
+	String ritualBy;
+
 	static void serverTick(Level level, BlockPos pos, BlockState state, VowCandleBlockEntity be) {
+		if (be.ritual > 0 && level instanceof ServerLevel rl) { ritualTick(rl, pos, be); return; }
 		if (++be.ticks % 40 != 0 || !(level instanceof ServerLevel sl)) return;
 		boolean changed = false;
 		for (int i = be.candles.size() - 1; i >= 0; i--) {
@@ -74,6 +85,42 @@ public class VowCandleBlockEntity extends BlockEntity {
 		if (be.candles.isEmpty()) { level.removeBlock(pos, false); return; }
 		level.setBlock(pos, VowCandleBlock.stateFor(state, be), Block.UPDATE_ALL);
 		be.changed();
+	}
+
+	/**
+	 * The ritual: the five flames burn for two seconds, the world goes dark for a heartbeat (like the Warden's call),
+	 * then the flames die, the candles fall as items, and the Pilgrim steps out of the dark.
+	 */
+	static void ritualTick(ServerLevel level, BlockPos pos, VowCandleBlockEntity be) {
+		be.ritual++;
+		double x = pos.getX() + 0.5, y = pos.getY() + 0.3, z = pos.getZ() + 0.5;
+		if (be.ritual % 4 == 0) Compat.particles(level, net.minecraft.core.particles.ParticleTypes.WITCH, x, y + 0.4, z, 3, 0.3, 0.02);
+		if (be.ritual == 40) {
+			for (ServerPlayer p : level.players()) {
+				if (p.distanceToSqr(x, y, z) > 24 * 24) continue;
+				Wonders.effect("minecraft:darkness").ifPresent(h -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(h, 45, 0, false, false, false)));
+			}
+			Compat.sound(level, x, y, z, net.minecraft.sounds.SoundEvents.BELL_RESONATE, 1.4f, 0.5f);
+			Compat.sound(level, x, y, z, net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value(), 1.4f, 0.6f);
+		}
+		if (be.ritual < 80) return;
+		// the flames die; the candles fall like dropped items
+		Compat.particles(level, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, x, y + 0.2, z, 25, 0.3, 0.02);
+		Compat.sound(level, x, y, z, net.minecraft.sounds.SoundEvents.CANDLE_EXTINGUISH, 1.2f, 0.6f);
+		String by = be.ritualBy;
+		for (ItemStack st : new ArrayList<>(be.candles)) Block.popResource(level, pos, st);
+		be.candles.clear();
+		be.ritual = 0;
+		level.removeBlock(pos, false);
+		ServerPlayer p = by == null ? null : level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(by));
+		if (p == null) return;
+		Model.PlayerRites pr = Store.rites(p.getUUID());
+		L.use(Compat.lang(p));
+		try {
+			if (pr.visit != null && !pr.visit.gone) Compat.actionBar(p, "The Pilgrim is already near.", 0xC58CFF);
+			else if (Upkeep.arrive(p, pr, System.currentTimeMillis(), 3, 7, true)) Store.dirty(p.getUUID());
+			else Compat.actionBar(p, "The dark found no place for him to stand. Try again in the open.", 0xEF7A68);
+		} finally { L.clear(); }
 	}
 
 	/** the block is going away: drop the candles; a burning one on the Altar is broken, and its vow with it */

@@ -36,6 +36,7 @@ public final class Upkeep {
 
 	public static void onJoin(ServerPlayer p) {
 		SESSION_START.put(p.getUUID(), System.currentTimeMillis());
+		PRESENT_SENT.remove(p.getUUID());
 		Server.WORDS_SENT.remove(p.getUUID()); // a fresh login gets the story and candle settings again
 		Store.rites(p.getUUID());
 		// version 0.1.x put little candle displays on the Altar; those are gone now
@@ -59,6 +60,7 @@ public final class Upkeep {
 				if (ticks % 40 == 0) candles(server, p, pr, now);
 				if (ticks % 400 == 0) maybeVisit(p, pr, now);
 				visit(server, p, pr, now);
+				compass(server, p, pr, now);
 				if (pr.vesperOwed > 0 && ticks % 100 == 0) owedVesper(p, pr, now);
 				if (Store.cfg.particles && ticks % 60 == 0) motes(p);
 			} catch (Exception e) {
@@ -67,6 +69,7 @@ public final class Upkeep {
 				L.clear();
 			}
 		}
+		try { Server.holdFigures(); } catch (Exception e) { Veiled.LOG.error("Holding the figures still failed", e); }
 		try { Vesper.tick(server, ticks); } catch (Exception e) { Veiled.LOG.error("Vesper's upkeep failed", e); }
 		if (ticks % (20 * 30) == 0) Store.saveAll();
 	}
@@ -83,7 +86,8 @@ public final class Upkeep {
 			if (!"open".equals(k.state)) continue;
 			VowSource src = Sources.get(k.source);
 			if (src == null) continue;
-			VowSource.Status st = src.status(p, k.vow);
+			VowSource.Status st = k.habit ? src.habitStatus(p, k.vow, k.roundStart == null ? Server.today() : k.roundStart, k.roundEnd == null ? Server.today() : k.roundEnd)
+				: src.status(p, k.vow);
 			switch (st.state()) {
 				case "kept" -> { keptCandle(p, pr, src, e.getKey(), k, st, now); changed = true; }
 				case "missed", "redeemed" -> { missedCandle(p, src, k, st, now); changed = true; }
@@ -162,8 +166,10 @@ public final class Upkeep {
 		Model.CandleState cs = candle(k);
 		int level = cs != null ? cs.level : k.level;
 		boolean altar = onAltar(cs);
-		Kindle.Result r = Kindle.kept(level, altar, k.power, k.typed, k.rain, st.reward());
+		int bond = cs != null ? Kindle.bondPct(cs.bond, altar) : 0;
+		Kindle.Result r = Kindle.kept(level, altar, k.power, k.typed, k.rain, bond, st.reward());
 		List<String> chips = new ArrayList<>();
+		if (bond != 0) chips.add(L.f("Candle's name %s%s%%", bond > 0 ? "+" : "", bond));
 		int candlePct = altar ? Kindle.power(level) : Kindle.power(level) / 2;
 		chips.add(L.f(altar ? "Candle %s on the Altar +%s%%" : "Candle %s, not on the Altar +%s%%", Kindle.roman(level), candlePct));
 		if (k.power > 0) chips.add(L.f("Litany lines +%s%%", k.power));
@@ -379,6 +385,61 @@ public final class Upkeep {
 		}
 	}
 
+	// ------------------------------------------------------------------ the Pilgrim's Compass and his presence
+
+	static final java.util.Map<java.util.UUID, Boolean> PRESENT_SENT = new java.util.HashMap<>();
+
+	/**
+	 * Every second: tells the player's game whether the Pilgrim is here (for the hint in the corner, if they want it),
+	 * and turns every Pilgrim's Compass they carry: at him when he's here; otherwise at a far spot. Walking
+	 * Config.compassBlocks closer to that spot gives a Config.compassChance roll for him to come; either way the compass
+	 * then picks a new spot. It can bring him once a real day.
+	 */
+	static void compass(MinecraftServer server, ServerPlayer p, Model.PlayerRites pr, long now) {
+		Entity pg = pr.visit != null && !pr.visit.gone ? Compat.findEntity(server, pr.visit.entity) : null;
+		boolean present = pg != null;
+		if (!Boolean.valueOf(present).equals(PRESENT_SENT.get(p.getUUID()))) {
+			PRESENT_SENT.put(p.getUUID(), present);
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Net.Presence(present));
+		}
+		var inv = p.getInventory();
+		boolean carries = false;
+		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Content.PILGRIM_COMPASS)) { carries = true; break; }
+		if (!carries) return;
+		String today = Server.today();
+		net.minecraft.core.GlobalPos target = null;
+		if (present && pg.level() == p.level()) {
+			target = net.minecraft.core.GlobalPos.of(p.level().dimension(), pg.blockPosition());
+		} else if (!present && Compat.isOverworld(p) && !today.equals(pr.compassDay)) {
+			if (pr.lureX == null) {
+				double a = ThreadLocalRandom.current().nextDouble() * Math.PI * 2, dist = 400 + ThreadLocalRandom.current().nextDouble() * 400;
+				pr.lureX = (int) (p.getX() + Math.cos(a) * dist);
+				pr.lureZ = (int) (p.getZ() + Math.sin(a) * dist);
+				pr.lureStart = dist;
+				Store.dirty(p.getUUID());
+			}
+			double dx = pr.lureX - p.getX(), dz = pr.lureZ - p.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+			if (pr.lureStart - d >= Store.cfg.compassBlocks || d < 24) {
+				pr.lureX = null;
+				Store.dirty(p.getUUID());
+				if (ThreadLocalRandom.current().nextDouble() < Store.cfg.compassChance && arrive(p, pr, now, 12, 24, false)) {
+					pr.compassDay = today;
+					Compat.actionBar(p, "The needle stops trembling. Someone hooded walks toward you.", 0xC58CFF);
+				} else {
+					Compat.actionBar(p, "The needle swings away to a new road.", 0x9A8F78);
+				}
+			} else {
+				target = net.minecraft.core.GlobalPos.of(p.level().dimension(), new net.minecraft.core.BlockPos(pr.lureX, (int) p.getY(), pr.lureZ));
+			}
+		}
+		var tracker = new net.minecraft.world.item.component.LodestoneTracker(java.util.Optional.ofNullable(target), false);
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			var st = inv.getItem(i);
+			if (st.is(Content.PILGRIM_COMPASS) && !tracker.equals(st.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER)))
+				st.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, tracker);
+		}
+	}
+
 	/** Vesper was promised by a boon: she comes as soon as there's a spot near the player (tries for 30 minutes) */
 	static void owedVesper(ServerPlayer p, Model.PlayerRites pr, long now) {
 		if (now > pr.vesperOwedUntil) { pr.vesperOwed = 0; Store.dirty(p.getUUID()); return; }
@@ -393,15 +454,24 @@ public final class Upkeep {
 	static void maybeVisit(ServerPlayer p, Model.PlayerRites pr, long now) {
 		if (pr.visit != null && !pr.visit.gone) return;
 		if (!Compat.isOverworld(p) || !Sources.any()) return;
-		String today = Server.today();
-		if (today.equals(pr.rolledDay) || today.equals(pr.lastVisitDay)) return;
+		String freq = Store.cfg.pilgrimFrequency;
+		if ("never".equals(freq)) return;
 		long start = SESSION_START.getOrDefault(p.getUUID(), now);
 		if (now - start < Store.cfg.visitAfterMinutes * Days.MIN) return;
+		if ("often".equals(freq) || "daily".equals(freq)) {
+			// counted in in-game days: he comes again once enough of them have passed since his last visit
+			long gameDay = Compat.worldTicks(p.level().getServer()) / 24000L;
+			if (gameDay - pr.lastVisitGameDay >= ("daily".equals(freq) ? 1 : 3)) arrive(p, pr, now);
+			return;
+		}
+		String today = Server.today();
+		if (today.equals(pr.rolledDay) || today.equals(pr.lastVisitDay)) return;
 		pr.rolledDay = today;
 		Store.dirty(p.getUUID());
 		boolean openToday = false;
 		for (Model.Vow v : Sources.vows(p)) if (v.grade > 0 && ("today".equals(v.group) || "overdue".equals(v.group))) { openToday = true; break; }
 		double chance = Rites.visitChance(Days.between(pr.lastVisitDay, today), openToday, Store.cfg.visitBase, Store.cfg.visitPerDay);
+		if ("rare".equals(freq)) chance *= 0.5;
 		if (ThreadLocalRandom.current().nextDouble() >= chance) return;
 		if (!arrive(p, pr, now)) pr.rolledDay = null; // no spot right now: try again in 20 s
 	}
@@ -418,9 +488,17 @@ public final class Upkeep {
 	}
 
 	static boolean arrive(ServerPlayer p, Model.PlayerRites pr, long now) {
+		return arrive(p, pr, now, Store.cfg.arriveMin, Store.cfg.arriveMax, false);
+	}
+
+	/** he comes: between min and max blocks away (underRoof: also under a roof, for the ritual) */
+	public static boolean arrive(ServerPlayer p, Model.PlayerRites pr, long now, int min, int max, boolean underRoof) {
+		if (pr.visit != null && !pr.visit.gone) return false;
 		String today = Server.today();
-		Pilgrim pg = Compat.spawnPilgrim(p, Store.cfg.arriveMin, Store.cfg.arriveMax);
+		Pilgrim pg = Compat.spawnNear(p, Content.PILGRIM, min, max, underRoof);
 		if (pg == null) return false;
+		pg.setDespawnDelay(2 * 24000 + 1200);
+		pr.lastVisitGameDay = Compat.worldTicks(p.level().getServer()) / 24000L;
 		Model.Visit v = new Model.Visit();
 		v.entity = pg.getUUID().toString();
 		v.arrive = now;
@@ -452,7 +530,7 @@ public final class Upkeep {
 		boolean talking = Server.SESSIONS.containsKey(p.getUUID()) && "pilgrim".equals(Server.SESSIONS.get(p.getUUID()).mode);
 		if (v.vowTaken && !talking && v.departAt == 0) {
 			v.departAt = now + Store.cfg.leaveAfterVowSeconds * 1000L;
-			if (e != null) Compat.actionBar(p, "The Pilgrim bows his empty hood. His road calls him on.", 0x9A8F74);
+			if (e != null) Compat.actionBar(p, L.f("The Pilgrim waits %s more minutes, in case you bring more vows.", Math.max(1, Math.round(Store.cfg.leaveAfterVowSeconds / 60f))), 0x9A8F74);
 		}
 		if (talking) v.departAt = 0;
 		if (v.departAt > 0) v.leave = Math.min(v.leave, v.departAt);

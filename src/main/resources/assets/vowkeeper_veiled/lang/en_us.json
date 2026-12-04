@@ -12,5 +12,7 @@
   "item.vowkeeper_veiled.vow_candle.kindled": "Kindled Vow Candle %s",
   "block.vowkeeper_veiled.vow_candle": "Vow Candle",
   "config.jade.plugin_vowkeeper_veiled.vow_candle": "Vow Candles",
-  "entity.vowkeeper_veiled.vesper": "Vesper, the Veiled Trader"
+  "entity.vowkeeper_veiled.vesper": "Vesper, the Veiled Trader",
+  "item.vowkeeper_veiled.pilgrim_compass": "Pilgrim's Compass",
+  "item.vowkeeper_veiled.pilgrim_compass.tip": "Points to the Hooded Pilgrim when he's here. When he isn't, it points somewhere far: walk that way, and after a long road he may step out to meet you."
 }

@@ -199,3 +199,17 @@ The "Full Litany" combo step, deeds for the rites, the Votary's Hood, the Pilgri
 soul-fire lanterns instead), his "skipping", arriving only at dusk, and whispering villager sounds for the Votary
 (he still sounds like a villager). Devotion belongs to each Votary (shared by everyone who uses him), like a villager's
 experience.
+
+## New in 0.4.0
+
+- **Figures stand still** while you talk to them, so a typed mantra no longer fails because they wandered off.
+- **Habits in candles:** a habit that's due today can be kindled into a candle like a task.
+- **Naming candles (anvil):** the first name is free of risk and makes its vows pay more. Every later name is a gamble: the bond may grow, or fall a little more often and a little harder. Bigger at higher levels and with more renames.
+- **Pilgrim's Compass** (compass + 2 Veiled Wax): points to the Pilgrim when he is here; otherwise to a far place. Walk 200 blocks toward it for a 20 % chance he comes (once a day).
+- **Pentagram ritual:** place 5 blank Vow Candles together (any level), hold Veiled Wax in one hand and flint & steel or a fire charge in the other, and right-click them. The candles burn, the screen darkens once, the candles drop, and the Pilgrim arrives.
+- **Longer stay:** after a vow the Pilgrim waits 5 more minutes for more vows.
+- **Mending:** put a blank candle on a Vow Altar that a Votary (rank 3+) works at and offer emeralds. More emeralds, better odds of lifting a bad bond; 20+ may strengthen it. Plain screen, or a short cinematic scene (auto when Cinematic Interactions is installed; set auto/on/off in settings).
+- **Settings screen** (Mod Menu → The Veiled): how often the Pilgrim comes (never/rare/normal/often/daily), presence hint, cinematic mending, candles sinking with lowered blocks, language, particles.
+- **Candles on chiseled or lowered blocks:** candles sit on any block with a top surface and follow blocks that mods draw lower.
+- **Commands:** `/veiled votary [rank]` summons a Votary where you look, `/veiled altar` places a Vow Altar there, `/veiled vesper [level]` summons Vesper, `/veiled pilgrim` the Pilgrim.
+- **German:** every text is translated; the build fails if a new text lacks German.

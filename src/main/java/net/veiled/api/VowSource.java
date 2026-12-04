@@ -85,6 +85,13 @@ public interface VowSource {
 	/** did the player keep at least one vow today? */
 	default boolean keptToday(ServerPlayer p) { return false; }
 
+	/**
+	 * One round of a habit carried by a Vow Candle: "kept" once it's done for that round, "missed" when the round ended
+	 * without it, "open" meanwhile, "gone" if the habit no longer exists. A round is one day (daily habits) or one period
+	 * (weekly, monthly, every few days), from roundStart to roundEnd (day keys, yyyy-MM-dd).
+	 */
+	default Status habitStatus(ServerPlayer p, String habitId, String roundStart, String roundEnd) { return Status.OPEN; }
+
 	/** a habit's last seven days: {kept days, due days} */
 	default int[] habitWeek(ServerPlayer p, String habitId) { return new int[]{0, 7}; }
 

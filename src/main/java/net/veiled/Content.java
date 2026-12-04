@@ -61,7 +61,7 @@ public final class Content {
 		}
 	}
 
-	public static Item VOW_CANDLE, VEILED_WAX, LITANY_SCROLL;
+	public static Item VOW_CANDLE, VEILED_WAX, LITANY_SCROLL, PILGRIM_COMPASS;
 	public static net.minecraft.core.component.DataComponentType<CandleData> CANDLE_DATA;
 	public static VowCandleBlock VOW_CANDLE_BLOCK;
 	public static net.minecraft.world.level.block.entity.BlockEntityType<VowCandleBlockEntity> CANDLE_BE;
@@ -92,6 +92,7 @@ public final class Content {
 		VOW_CANDLE = item("vow_candle", new Item.Properties().stacksTo(16).component(CANDLE_DATA, CandleData.BLANK), VowCandleItem::new);
 		VEILED_WAX = item("veiled_wax", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON), p -> new TipItem(p, "item.vowkeeper_veiled.veiled_wax.tip"));
 		LITANY_SCROLL = item("litany_scroll", new Item.Properties().stacksTo(1), ScrollItem::new);
+		PILGRIM_COMPASS = item("pilgrim_compass", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true), p -> new TipItem(p, "item.vowkeeper_veiled.pilgrim_compass.tip"));
 
 		ResourceKey<EntityType<?>> pk = ResourceKey.create(Registries.ENTITY_TYPE, Compat.id("pilgrim"));
 		PILGRIM = Registry.register(BuiltInRegistries.ENTITY_TYPE, pk,

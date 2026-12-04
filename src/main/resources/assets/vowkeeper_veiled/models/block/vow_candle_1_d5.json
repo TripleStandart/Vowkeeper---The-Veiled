@@ -1,0 +1,146 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "vowkeeper_veiled:block/vow_candle_wax",
+  "wax": "vowkeeper_veiled:block/vow_candle_wax",
+  "wick": "vowkeeper_veiled:block/vow_candle_wick",
+  "flame": "vowkeeper_veiled:block/vow_candle_flame",
+  "ritual": "vowkeeper_veiled:block/vow_candle_flame_ritual",
+  "pentagram": "vowkeeper_veiled:block/pentagram"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    -10,
+    7.0
+   ],
+   "to": [
+    9.0,
+    -4,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      10,
+      2,
+      16
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      10,
+      2,
+      16
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      10,
+      2,
+      16
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      10,
+      2,
+      16
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#wax",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    -4,
+    7.5
+   ],
+   "to": [
+    8.5,
+    -3,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#wick"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#wick"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#wick"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#wick"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#wick"
+    }
+   }
+  }
+ ]
+}

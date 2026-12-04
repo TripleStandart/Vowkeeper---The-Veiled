@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "tools",
+  "ingredients": [
+    "minecraft:compass",
+    "vowkeeper_veiled:veiled_wax",
+    "vowkeeper_veiled:veiled_wax"
+  ],
+  "result": {
+    "id": "vowkeeper_veiled:pilgrim_compass",
+    "count": 1
+  }
+}

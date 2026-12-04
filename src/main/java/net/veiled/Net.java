@@ -40,6 +40,8 @@ public final class Net {
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Presence.TYPE, Presence.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Mend.TYPE, Mend.CODEC);
 	}
 
 	/** the JSON arg of a "pledge" or "rite" action */
@@ -47,5 +49,23 @@ public final class Net {
 		public String vow, source, kind, item, target, title;
 		public int count, ember, grade, deadline;
 		public boolean typed;
+	}
+
+	/** server -> client: the Votary's mending (open the screen / the outcome), as JSON (Mending.Info) */
+	public record Mend(String json) implements CustomPacketPayload {
+		public static final Type<Mend> TYPE = new Type<>(Compat.id("mend"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Mend> CODEC = StreamCodec.composite(
+			ByteBufCodecs.STRING_UTF8, Mend::json, Mend::new);
+
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** server -> client: whether the Hooded Pilgrim is here (for the hint in the corner) */
+	public record Presence(boolean present) implements CustomPacketPayload {
+		public static final Type<Presence> TYPE = new Type<>(Compat.id("presence"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Presence> CODEC = StreamCodec.composite(
+			ByteBufCodecs.BOOL, Presence::present, Presence::new);
+
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 }

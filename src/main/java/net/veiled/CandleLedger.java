@@ -70,7 +70,9 @@ public final class CandleLedger {
 
 		// the kindled candle goes into the hand, so you see it change; the rest of the stack moves into the inventory
 		ItemStack one = held.split(1);
-		write(one, new CandleData(level, id, cs.title, cs.grade, v.deadline == null ? 0L : v.deadline, cs.owner));
+		CandleData was = data(one);
+		cs.bond = was.bond();
+		write(one, new CandleData(level, id, cs.title, cs.grade, v.deadline == null ? 0L : v.deadline, cs.owner).withBond(was.renames(), was.bond(), was.named()));
 		ItemStack rest = held.copy();
 		p.setItemInHand(InteractionHand.MAIN_HAND, one);
 		if (!rest.isEmpty()) {
@@ -94,13 +96,13 @@ public final class CandleLedger {
 		if (cs == null) {
 			// no record (e.g. the world was copied without The Veiled's folder): it becomes a blank candle again
 			ItemStack out = st.copy();
-			write(out, CandleData.blank(d.level()));
+			write(out, d.blankKeepingBond(d.level()));
 			return out;
 		}
 		if (cs.open) {
 			if (d.level() != cs.level) {
 				ItemStack out = st.copy();
-				write(out, new CandleData(cs.level, d.id(), d.title(), d.grade(), d.deadline(), d.owner()));
+				write(out, new CandleData(cs.level, d.id(), d.title(), d.grade(), d.deadline(), d.owner()).withBond(d.renames(), d.bond(), d.named()));
 				return out;
 			}
 			return st;
@@ -109,7 +111,33 @@ public final class CandleLedger {
 		Store.worldDirty();
 		if (cs.lost) return ItemStack.EMPTY;
 		ItemStack out = st.copy();
-		write(out, CandleData.blank(cs.level));
+		write(out, d.blankKeepingBond(cs.level));
+		return out;
+	}
+
+	/**
+	 * A candle whose name changed since it was last seen was renamed on an anvil: the first name binds it (+bond),
+	 * every later one is a gamble (Kindle.rename). The player hears how it went.
+	 */
+	public static ItemStack renamed(ServerPlayer p, ItemStack st) {
+		if (!isCandle(st)) return st;
+		var nameComp = st.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+		if (nameComp == null) return st;
+		String name = nameComp.getString();
+		CandleData d = data(st);
+		if (name.equals(d.named())) return st;
+		int[] r = Kindle.rename(d.level(), d.renames(), d.bond(), p.getRandom().nextDouble());
+		ItemStack out = st.copy();
+		write(out, d.withBond(d.renames() + 1, r[0], name));
+		if (d.kindled()) { Model.CandleState cs = state(d.id()); if (cs != null) { cs.bond = r[0]; Store.worldDirty(); } }
+		L.use(Compat.lang(p));
+		try {
+			String msg = d.renames() == 0 ? L.f("\"%s\" takes its name: its vows pay +%s %% more.", name, r[0])
+				: r[1] >= 0 ? L.f("The new name holds: the bond grows by %s %% (now %s %%).", r[1], r[0])
+				: L.f("The new name sits ill: the bond falls by %s %% (now %s %%).", -r[1], r[0]);
+			Compat.actionBar(p, msg, r[1] >= 0 ? 0x8FD27A : 0xEF7A68);
+			Compat.sound(Compat.level(p), p.getX(), p.getY(), p.getZ(), r[1] >= 0 ? net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME : net.minecraft.sounds.SoundEvents.CANDLE_EXTINGUISH, 1f, 1f);
+		} finally { L.clear(); }
 		return out;
 	}
 
@@ -118,8 +146,9 @@ public final class CandleLedger {
 		var inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack st = inv.getItem(i);
-			if (!isCandle(st) || !data(st).kindled()) continue;
-			ItemStack now = sync(st);
+			if (!isCandle(st)) continue;
+			ItemStack now = renamed(p, st);
+			if (data(now).kindled()) now = sync(now);
 			if (now != st) inv.setItem(i, now);
 		}
 	}
