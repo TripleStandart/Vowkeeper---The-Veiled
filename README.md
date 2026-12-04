@@ -200,6 +200,11 @@ soul-fire lanterns instead), his "skipping", arriving only at dusk, and whisperi
 (he still sounds like a villager). Devotion belongs to each Votary (shared by everyone who uses him), like a villager's
 experience.
 
+## New in 0.4.1
+
+- Fixes worlds not loading with 0.4.0 ("Errors in the currently selected data pack(s)"): the Pilgrim's Compass recipe used a recipe category Minecraft 26.3 doesn't know.
+- Every build now starts a real server before it's released: the previous version creates a world, the new one must load it, and a fresh world too. A version that breaks worlds can't be released any more.
+
 ## New in 0.4.0
 
 - **Figures stand still** while you talk to them, so a typed mantra no longer fails because they wandered off.
