@@ -506,6 +506,8 @@ public final class LangDe {
 		p("Click to change how hard this is (the same stars as in your book). It changes what it pays and costs.", "Klicke, um zu ändern, wie schwer es ist (dieselben Sterne wie in deinem Buch). Das ändert, was es zahlt und kostet.");
 		p("Pick it to change how hard it is: click the stars on the rite table.", "Wähle es, um zu ändern, wie schwer es ist: Klicke die Sterne am Ritustisch an.");
 		p("Too many vows to show here at once.", "Zu viele Gelübde, um sie hier auf einmal zu zeigen.");
+		p("Only five blank candles can call the Pilgrim. Take back the ones that carry a vow.", "Nur fünf leere Kerzen können den Pilger rufen. Nimm die zurück, die ein Gelübde tragen.");
+		p("Five candles are the most one block holds.", "Mehr als fünf Kerzen passen nicht auf einen Block.");
 		p("Mending at the Altar", "Ausbesserung am Altar");
 		p("%s - %s, level %s, bond %s%s %%", "%s - %s, Stufe %s, Bindung %s%s %%");
 		p("Click anywhere to close.", "Zum Schließen irgendwo klicken.");

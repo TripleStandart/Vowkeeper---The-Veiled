@@ -243,6 +243,42 @@ public class CandleClientTest implements FabricClientGameTest {
 			ctx.takeScreenshot("6d-altar-night");
 			sp.getServer().runCommand("time set day");
 
+			step("6e: five blank candles on one block make a pentagram; the ritual calls the Pilgrim");
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				BlockPos spot = p.blockPosition().offset(-2, -1, -1);
+				p.level().setBlockAndUpdate(spot, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				for (int i = 0; i < 5; i++) {
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.VOW_CANDLE, 1));
+					use(p, i == 0 ? spot : spot.above(), Direction.UP);
+				}
+				var st = p.level().getBlockState(spot.above());
+				step("pentagram state: " + st + " above it: " + p.level().getBlockState(spot.above(2)));
+				if (!st.is(Content.VOW_CANDLE_BLOCK) || st.getValue(net.veiled.VowCandleBlock.CANDLES) != 5)
+					throw new AssertionError("five candles should stand on one block, got " + st);
+			});
+			aimAt(sp, -2, 0, -1);
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("6e-pentagram");
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				BlockPos at = p.blockPosition().offset(-2, 0, -1);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.FLINT_AND_STEEL));
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Content.VEILED_WAX));
+				var r = p.level().getBlockState(at).useItemOn(p.getMainHandItem(), p.level(), p, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+				step("ritual: " + r);
+			});
+			ctx.waitTicks(50);
+			ctx.takeScreenshot("6f-ritual");
+			ctx.waitTicks(60);
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = player(server);
+				step("after the ritual: " + p.level().getBlockState(p.blockPosition().offset(-2, 0, -1)));
+				p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			});
+			ctx.takeScreenshot("6g-after-ritual");
+
 			step("7: keep the hard vow (on the Altar), miss the epic one (in the inventory)");
 			FakeVows.STATE.put("v4", "done");
 			FakeVows.STATE.put("v5", "missed");

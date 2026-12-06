@@ -78,8 +78,11 @@ public class VowCandleItem extends Item {
 		CandleData d = CandleLedger.data(st);
 
 		// another candle on a candle cluster (not on the Altar), up to four
-		boolean fifth = clicked.is(Content.VOW_CANDLE_BLOCK) && clicked.getValue(VowCandleBlock.CANDLES) == 4 && !d.kindled()
-			&& level.getBlockEntity(pos) instanceof VowCandleBlockEntity be4 && !be4.anyKindled();
+		boolean fifth = clicked.is(Content.VOW_CANDLE_BLOCK) && clicked.getValue(VowCandleBlock.CANDLES) == 4;
+		if (clicked.is(Content.VOW_CANDLE_BLOCK) && clicked.getValue(VowCandleBlock.CANDLES) >= 5) {
+			if (!level.isClientSide() && player instanceof ServerPlayer sp) Compat.actionBar(sp, "Five candles are the most one block holds.", 0xC58CFF);
+			return InteractionResult.FAIL;
+		}
 		if (clicked.is(Content.VOW_CANDLE_BLOCK) && !clicked.getValue(VowCandleBlock.ON_ALTAR) && (clicked.getValue(VowCandleBlock.CANDLES) < 4 || fifth)) {
 			if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VowCandleBlockEntity be) {
 				be.add(st.copyWithCount(1));

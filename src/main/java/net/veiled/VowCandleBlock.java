@@ -155,6 +155,7 @@ public class VowCandleBlock extends BaseEntityBlock {
 		BlockState bs = level.getBlockState(below);
 		if (Content.isAltarBlock(bs)) return true;
 		if (onAltar) return false;
+		if (bs.is(Content.VOW_CANDLE_BLOCK)) return false; // candles go into the group, never on top of it
 		if (bs.isFaceSturdy(level, below, Direction.UP)) return true;
 		if (!bs.getFluidState().isEmpty() && bs.isAir()) return false;
 		return top(level, below) > 0.05;
@@ -227,6 +228,10 @@ public class VowCandleBlock extends BaseEntityBlock {
 		if (state.getValue(CANDLES) == 5 && (stack.is(net.minecraft.world.item.Items.FLINT_AND_STEEL) || stack.is(net.minecraft.world.item.Items.FIRE_CHARGE))) {
 			if (level.isClientSide()) return InteractionResult.SUCCESS;
 			if (!(level.getBlockEntity(pos) instanceof VowCandleBlockEntity be) || be.ritual > 0) return InteractionResult.SUCCESS;
+			if (be.anyKindled()) {
+				if (player instanceof ServerPlayer sp) Compat.actionBar(sp, "Only five blank candles can call the Pilgrim. Take back the ones that carry a vow.", 0xC58CFF);
+				return InteractionResult.SUCCESS;
+			}
 			ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
 			if (!other.is(Content.VEILED_WAX)) {
 				if (player instanceof ServerPlayer sp) Compat.actionBar(sp, "Hold Veiled Wax in your other hand to finish the ritual.", 0xC58CFF);
